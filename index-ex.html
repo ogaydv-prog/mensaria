@@ -569,7 +569,7 @@
                             <h4 class="font-bold text-indigo-300 uppercase tracking-wider text-[11px]">Числовой лист ответа</h4>
                             <p class="text-[11px] text-slate-400 mt-1">Перенесите рассчитанные значения из модели. Сервер проверяет эти поля по допустимым отклонениям и соответствующему режиму рынка.</p>
                         </div>
-                        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-2">
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
                             <input type="number" id="ans_price" placeholder="P* / Pmax, ₸" class="bg-slate-950 border border-slate-700 rounded p-2 text-indigo-200 font-mono">
                             <input type="number" id="ans_q" placeholder="Q*, ед." class="bg-slate-950 border border-slate-700 rounded p-2 text-indigo-200 font-mono">
                             <input type="number" id="ans_tr" placeholder="TR, ₸" class="bg-slate-950 border border-slate-700 rounded p-2 text-indigo-200 font-mono">
@@ -578,7 +578,6 @@
                             <input type="number" id="ans_mos" step="0.1" placeholder="MoS, %" class="bg-slate-950 border border-slate-700 rounded p-2 text-indigo-200 font-mono">
                             <input type="number" id="ans_dol" step="0.01" placeholder="DOL" class="bg-slate-950 border border-slate-700 rounded p-2 text-indigo-200 font-mono">
                             <input type="number" id="ans_dwl" placeholder="DWL, ₸" class="bg-slate-950 border border-slate-700 rounded p-2 text-indigo-200 font-mono">
-                            <input type="number" id="ans_social_q" placeholder="Q social (0 если нет)" class="bg-slate-950 border border-slate-700 rounded p-2 text-indigo-200 font-mono">
                         </div>
                     </div>
 
@@ -1110,7 +1109,7 @@
 
         function resetAllInputsOnSecondViolation() {
             ['p_block1', 'p_block2', 'p_block3', 'p_block4', 'p_block5', 'costStructureExplanation',
-             'ans_price','ans_q','ans_tr','ans_eat','ans_bep','ans_mos','ans_dol','ans_dwl','ans_social_q',
+             'ans_price','ans_q','ans_tr','ans_eat','ans_bep','ans_mos','ans_dol','ans_dwl',
              'lbl_shock_d1_input', 'lbl_shock_d2_input', 'lbl_shock_s1_input', 'lbl_shock_s2_input'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.value = "";
@@ -1134,7 +1133,7 @@
             const key = draftKey(); if (!key || examSubmitted) return;
             const ids = ['g_price','g_ed','g_scenario','g_govReg','f_d1','f_d2','f_s1','f_s2',
                 'p_block1','p_block2','p_block3','p_block4','p_block5','costStructureExplanation',
-                'ans_price','ans_q','ans_tr','ans_eat','ans_bep','ans_mos','ans_dol','ans_dwl','ans_social_q'];
+                'ans_price','ans_q','ans_tr','ans_eat','ans_bep','ans_mos','ans_dol','ans_dwl'];
             const values = {}; ids.forEach(id => { const el = document.getElementById(id); if (el) values[id] = el.value; });
             localStorage.setItem(key, JSON.stringify({ token: sessionToken, tabLeaves, values, savedAt: Date.now() }));
         }
@@ -1195,10 +1194,10 @@
                 const el = document.getElementById(id);
                 if (!el) return;
                 el.addEventListener('paste', (e) => { e.preventDefault(); pasteAttempts++; });
-                el.addEventListener('copy', (e) => e.preventDefault());
-                el.addEventListener('cut', (e) => e.preventDefault());
+                el.addEventListener('copy', (e) => { e.preventDefault(); });
+                el.addEventListener('cut', (e) => { e.preventDefault(); });
                 el.addEventListener('drop', (e) => { e.preventDefault(); pasteAttempts++; });
-                el.addEventListener('contextmenu', (e) => e.preventDefault());
+                el.addEventListener('contextmenu', (e) => { e.preventDefault(); });
             });
 
             let lastLeaveTs = 0;
@@ -1319,7 +1318,7 @@
             const inputsAreValid = (parseFloat(document.getElementById('g_price').value) > 0) &&
                                    (parseFloat(document.getElementById('g_fc').value) >= 0) &&
                                    (parseFloat(document.getElementById('g_avc').value) >= 1);
-            const numericAnswersValid = ['ans_price','ans_q','ans_tr','ans_eat','ans_bep','ans_mos','ans_dol','ans_dwl','ans_social_q']
+            const numericAnswersValid = ['ans_price','ans_q','ans_tr','ans_eat','ans_bep','ans_mos','ans_dol','ans_dwl']
                 .every(id => document.getElementById(id).value !== '' && Number.isFinite(Number(document.getElementById(id).value)));
 
             const submitBtn = document.getElementById('submitBtn');
@@ -1784,7 +1783,7 @@
                 answerMoS: document.getElementById('ans_mos').value,
                 answerDOL: document.getElementById('ans_dol').value,
                 answerDWL: document.getElementById('ans_dwl').value,
-                answerSocialQ: document.getElementById('ans_social_q').value,
+                answerSocialQ: "0",
                 block1: document.getElementById('p_block1').value.trim(),
                 block2: document.getElementById('p_block2').value.trim(),
                 block3: document.getElementById('p_block3').value.trim(),
