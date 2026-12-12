@@ -1318,7 +1318,7 @@
             const inputsAreValid = (parseFloat(document.getElementById('g_price').value) > 0) &&
                                    (parseFloat(document.getElementById('g_fc').value) >= 0) &&
                                    (parseFloat(document.getElementById('g_avc').value) >= 1);
-            const numericAnswersValid = ['ans_price','ans_q','ans_tr','ans_eat','ans_bep','ans_mos','ans_dol','ans_dwl']
+            const numericAnswersValid = ['ans_price','ans_q','ans_tr','ans_eat','ans_dwl']
                 .every(id => document.getElementById(id).value !== '' && Number.isFinite(Number(document.getElementById(id).value)));
 
             const submitBtn = document.getElementById('submitBtn');
