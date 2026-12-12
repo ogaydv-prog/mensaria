@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Экзаменационный Комплекс: Управленческая Экономика MBA (AlmaU)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: radial-gradient(circle at top right, #0f172a 0%, #020617 100%);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            color: #f8fafc;
+        }
+        .custom-card {
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 1rem;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.2s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+        .chart-container { position: relative; width: 100%; height: 340px; }
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 3px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- ШАПКА -->
+    <header class="border-b border-slate-800 bg-slate-950/90 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-[1600px] mx-auto px-4 py-3 flex justify-between items-center flex-wrap gap-4">
+            <div class="flex items-center gap-4">
+                <img src="https://almau.edu.kz/favicon.ico" alt="AlmaU Logo" class="h-8">
+                <div>
+                    <h1 class="text-base md:text-lg font-bold tracking-tight text-white flex items-center gap-2 flex-wrap">
+                        Финальный экзамен: Управленческая Экономика
+                        <span id="headerGroupBadge" class="text-xs bg-indigo-500/20 text-indigo-300 px-2.5 py-0.5 rounded border border-indigo-500/30">AlmaU MBA • 80 мин</span>
+                    </h1>
+                    <p id="headerStudentInfo" class="text-xs text-slate-400 mt-0.5">Высшая Школа Бизнеса AlmaU • Графический анализ пересечений MR=MC, TR=TC, D=S и MC=MB</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3 text-xs">
+                <div id="proctorBadge" class="flex items-center gap-1.5 bg-slate-900 border border-slate-700 px-3 py-1.5 rounded-lg text-amber-300">
+                    <i class="fas fa-shield-halved"></i>
+                    <span>Выходы со вкладки: <b id="tabLeavesCount" class="font-mono">0</b> / 4</span>
+                </div>
+                <div class="bg-slate-900 border border-slate-700 px-3.5 py-1.5 rounded-lg font-mono flex items-center gap-2">
+                    <span class="text-slate-400 uppercase text-[10px]">Осталось:</span>
+                    <span id="examTimerDisplay" class="text-sm font-black text-emerald-400">80:00</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- БАННЕР ПРЕДУПРЕЖДЕНИЯ ЗА 5 МИНУТ -->
+    <div id="fiveMinBanner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-red-600 text-white px-6 py-3 rounded-xl shadow-2xl border-2 border-red-300 font-bold text-xs md:text-sm flex items-center gap-3">
+        <i class="fas fa-triangle-exclamation text-lg animate-bounce"></i>
+        <span>ВНИМАНИЕ! До завершения экзамена осталось менее 5 минут. Проверьте тексты и нажмите «Сдать проект в ведомость»!</span>
+        <button onclick="document.getElementById('fiveMinBanner').classList.add('hidden')" class="ml-2 bg-red-800 hover:bg-red-900 px-2 py-1 rounded text-xs">OK</button>
+    </div>
+
+    <!-- ЭКРАН БЛОКИРОВКИ ПРИ 4-М ВЫХОДЕ СО ВКЛАДКИ -->
+    <div id="lockoutOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-xl flex items-center justify-center p-4">
+        <div class="custom-card max-w-lg w-full p-8 border-2 border-red-600 text-center space-y-4">
+            <div class="w-16 h-16 rounded-full bg-red-600/20 border border-red-500 flex items-center justify-center mx-auto text-red-400 text-3xl">
+                <i class="fas fa-lock"></i>
+            </div>
+            <h2 class="text-xl font-black text-red-400 uppercase">Сессия заблокирована (4-й выход со вкладки)</h2>
+            <p class="text-xs text-slate-300 leading-relaxed">
+                Зафиксировано 4 переключения со вкладки экзамена. Согласно регламенту, доступ к редактированию прекращён, а текущее состояние работы автоматически отправлено в ведомость преподавателя с отметкой о нарушении.
+            </p>
+            <div id="lockoutSubmitInfo" class="text-xs font-mono text-amber-300"></div>
+        </div>
+    </div>
+
+    <main class="max-w-[1600px] mx-auto p-4 lg:p-6 space-y-6 flex-grow w-full">
+
+        <!-- СТАРТОВЫЙ ШЛЮЗ ВЫБОРА СЛУШАТЕЛЯ -->
+        <section id="studentGateCard" class="custom-card p-6 md:p-8 max-w-3xl mx-auto border-l-4 border-indigo-500 space-y-5 my-4">
+            <div class="space-y-1.5">
+                <h2 class="text-lg font-extrabold text-white uppercase tracking-wide flex items-center gap-2">
+                    <i class="fas fa-user-check text-indigo-400"></i>
+                    Вход в экзамен: выбор слушателя MBA
+                </h2>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    Выберите свою фамилию из списка ниже и нажмите <b>«Подтвердить и начать»</b>.
+                    Сразу загрузится ваш индивидуальный отраслевой управленческий кейс и запустится персональный таймер на <b>80 минут (01:20:00)</b>.
+                </p>
+            </div>
+
+            <div class="space-y-3">
+                <label for="studentSelect" class="block text-[11px] uppercase font-bold tracking-wider text-slate-400">
+                    ФИО Слушателя (25 индивидуальных кейсов + #26 тестовый профиль):
+                </label>
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <select id="studentSelect" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs font-bold text-indigo-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <option value="" disabled selected>-- Выберите свое ФИО из списка --</option>
+                    </select>
+                    <button id="startExamBtn" type="button" onclick="confirmStudentStart()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold px-6 py-3 rounded-xl text-xs uppercase tracking-wider transition shrink-0 cursor-pointer">
+                        Подтвердить и начать
+                    </button>
+                </div>
+                <div id="gateAlertBox" class="text-xs min-h-[20px]"></div>
+            </div>
+
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 text-xs text-slate-300 space-y-1.5">
+                <div class="font-bold text-amber-400 uppercase text-[11px]"><i class="fas fa-shield-halved mr-1"></i>Регламент и античитинг:</div>
+                <ul class="list-disc list-inside space-y-1 text-slate-400">
+                    <li>Оптимум цены, выпуска и точку безубыточности определяйте <b>по пересечению кривых</b> (<code class="text-indigo-300">MR = MC</code>, <code class="text-indigo-300">TR = TC</code>, <code class="text-indigo-300">D = S</code>).</li>
+                    <li><b>Вставка и копирование (<code class="text-red-300">Ctrl+C / Ctrl+V</code>) отключены.</b></li>
+                    <li><b>Контроль вкладок:</b> 1-й выход — предупреждение; 2-й выход — <b>полная очистка введённых данных</b>; 3-й выход — <b>штраф −20 баллов</b>; 4-й выход — <b>блокировка и автоотправка</b>.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- РАБОЧАЯ ОБЛАСТЬ СИМУЛЯТОРА -->
+        <div id="examWorkspace" class="hidden space-y-6">
+
+            <!-- КАРТОЧКА ПЕРСОНАЛЬНОГО ОТРАСЛЕВОГО КЕЙСА -->
+            <section class="custom-card p-5 border-l-4 border-indigo-500 space-y-4">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+                    <div class="lg:col-span-5 bg-slate-950/80 p-4 rounded-xl border border-indigo-500/30 flex flex-col justify-between space-y-2">
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                                <span class="text-[10px] uppercase font-bold tracking-wider text-indigo-400">Профиль слушателя</span>
+                                <span id="scheduleBadge" class="text-[10px] font-mono bg-emerald-500/15 text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30">Поток</span>
+                            </div>
+                            <div id="activeStudentTitle" class="text-sm font-extrabold text-white">—</div>
+                            <div id="activeStudentGroup" class="text-xs text-indigo-300 font-mono">—</div>
+                            <div id="activeStudentRole" class="text-[11px] text-slate-400">—</div>
+                        </div>
+
+                        <div class="pt-2.5 border-t border-slate-800 space-y-1">
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                                <span class="text-[10px] uppercase font-bold tracking-wider text-emerald-400">Ваш персональный кейс</span>
+                                <span id="activeCaseSector" class="text-[10px] font-mono bg-indigo-500/15 text-indigo-300 px-2 py-0.5 rounded border border-indigo-500/30">—</span>
+                            </div>
+                            <div id="activeCaseTitle" class="text-xs font-extrabold text-emerald-300">—</div>
+                            <div id="activeCaseParams" class="text-[11px] font-mono text-slate-400">—</div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-7 bg-amber-950/20 p-4 rounded-xl border border-amber-500/40 flex flex-col justify-between space-y-2">
+                        <div class="space-y-1.5">
+                            <div class="text-[10px] uppercase font-bold tracking-wider text-amber-400 flex items-center gap-1.5">
+                                <i class="fas fa-bullseye"></i> Ваша управленческая дилемма и задание к защите:
+                            </div>
+                            <p id="personalTaskText" class="text-xs text-slate-100 leading-relaxed font-medium">—</p>
+                        </div>
+                        <div class="bg-slate-950/60 border border-slate-800 rounded-lg p-2.5 text-[11px] text-slate-300">
+                            <b class="text-indigo-300">Стартовые параметры уже загружены в панель ниже:</b> отрегулируйте эластичность <code class="text-emerald-300">|Ed|</code>, шоки спроса/предложения (<code class="text-blue-300">D1/D2</code>, <code class="text-amber-300">S1/S2</code>), налоговый/регуляторный режим и подберите управленческую цену <code class="text-indigo-300">Pd</code> по пересечению <code class="text-purple-300">MR = MC</code>.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ПАНЕЛЬ ГЛОБАЛЬНЫХ НАСТРОЕК -->
+            <section class="grid grid-cols-1 xl:grid-cols-4 gap-4">
+                <div class="custom-card p-4 space-y-3">
+                    <h3 class="font-bold text-xs uppercase tracking-wider text-indigo-400 border-b border-slate-800 pb-2 flex justify-between items-center">
+                        <span>1. Продукт & Масштаб</span>
+                        <i class="fas fa-cube"></i>
+                    </h3>
+                    <div class="space-y-2.5 text-xs">
+                        <div>
+                            <label class="block text-[10px] uppercase text-slate-400 mb-1">Персональный кейс</label>
+                            <input type="text" id="g_brand" readonly class="w-full bg-slate-900/80 border border-slate-800 rounded p-2 text-indigo-300 font-bold cursor-not-allowed">
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label class="block text-[10px] uppercase text-slate-400 mb-1">Базовая P0, ₸</label>
+                                <input type="number" id="g_price0" readonly class="w-full bg-slate-900/80 border border-slate-800 rounded p-2 font-mono font-bold text-slate-400 cursor-not-allowed">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] uppercase text-slate-400 mb-1">Базовый Q0</label>
+                                <input type="number" id="g_q0" readonly class="w-full bg-slate-900/80 border border-slate-800 rounded p-2 font-mono font-bold text-slate-400 cursor-not-allowed">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] uppercase text-slate-400 mb-1">Управл. Pd, ₸</label>
+                                <input type="number" id="g_price" min="1" step="100" class="w-full bg-slate-950 border border-indigo-500/60 rounded p-2 font-mono font-bold text-indigo-300" oninput="updateAll()">
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center text-[10px] bg-slate-950/60 p-1.5 rounded border border-slate-800">
+                            <span class="text-slate-400">Отклонение цены (Pd vs P0):</span>
+                            <span id="price_diff_label" class="font-mono font-bold text-emerald-400">0.0%</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] uppercase text-slate-400 mb-1">Постоянные FC (₸/год)</label>
+                                <input type="number" id="g_fc" readonly class="w-full bg-slate-900/80 border border-slate-800 rounded p-2 font-mono text-slate-400 cursor-not-allowed">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] uppercase text-slate-400 mb-1">Базовый VC (v), ₸</label>
+                                <input type="number" id="g_avc" readonly class="w-full bg-slate-900/80 border border-slate-800 rounded p-2 font-mono text-slate-400 cursor-not-allowed">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="custom-card p-4 space-y-3">
+                    <h3 class="font-bold text-xs uppercase tracking-wider text-emerald-400 border-b border-slate-800 pb-2 flex justify-between items-center">
+                        <span>2. Структура Рынка & Эластичность</span>
+                        <i class="fas fa-sitemap"></i>
+                    </h3>
+                    <div class="space-y-2.5 text-xs">
+                        <div>
+                            <label class="block text-[10px] uppercase text-slate-400 mb-1">Тип рыночной структуры</label>
+                            <select id="g_marketType" disabled class="w-full bg-slate-900/80 border border-slate-800 rounded p-2 text-slate-400 font-bold cursor-not-allowed">
+                                <option value="monopolistic" selected>Монополия / Монопол. конкуренция / Олигополия (MR = MC)</option>
+                                <option value="perfect">Совершенная конкуренция / Ориентир (P = MC)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="text-[10px] uppercase text-slate-400">Эластичность спроса (|Ed|):</label>
+                                <span class="font-mono font-bold text-emerald-400" id="ed_label">1.2</span>
+                            </div>
+                            <input type="range" id="g_ed" min="0.3" max="3.5" step="0.1" value="1.2" class="w-full accent-emerald-500" oninput="updateAll()">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] uppercase text-slate-400 mb-1">Макро- / рыночный сценарий</label>
+                            <select id="g_scenario" class="w-full bg-slate-950 border border-slate-800 rounded p-2 text-amber-300 font-bold" onchange="updateAll()">
+                                <option value="real" selected>Базовый сценарий</option>
+                                <option value="opt">Оптимистичный (Спрос +20%)</option>
+                                <option value="pess">Пессимистичный (Спрос −25%)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="custom-card p-4 space-y-3">
+                    <h3 class="font-bold text-xs uppercase tracking-wider text-amber-400 border-b border-slate-800 pb-2 flex justify-between items-center">
+                        <span>3. Налоги & Процентные ставки</span>
+                        <i class="fas fa-file-invoice-dollar"></i>
+                    </h3>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="col-span-2">
+                            <label class="block text-[10px] uppercase text-slate-400 mb-1">Налоговая нагрузка (КПН РК)</label>
+                            <select id="g_tax_rate" disabled class="w-full bg-slate-900/80 border border-slate-800 rounded p-2 text-slate-400 font-bold cursor-not-allowed">
+                                <option value="0.20" selected>20% (Стандартный режим КПН)</option>
+                                <option value="0.25">25% (Банковская деятельность, кроме кредитования бизнеса)</option>
+                                <option value="0.05">5% (Социальная сфера / Льготный)</option>
+                                <option value="0.00">0% — Режим полного освобождения</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] uppercase text-slate-400 mb-1">Амортизация (₸/год)</label>
+                            <input type="number" id="g_depreciation" readonly value="250000" class="w-full bg-slate-900/80 border border-slate-800 rounded p-2 font-mono text-slate-400 cursor-not-allowed">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] uppercase text-slate-400 mb-1">Проценты по долгу (₸/год)</label>
+                            <input type="number" id="g_interest" readonly value="120000" class="w-full bg-slate-900/80 border border-slate-800 rounded p-2 font-mono text-slate-400 cursor-not-allowed">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="custom-card p-4 space-y-3 border-l-2 border-amber-500">
+                    <h3 class="font-bold text-xs uppercase tracking-wider text-amber-400 border-b border-slate-800 pb-2 flex justify-between items-center">
+                        <span>4. Госрегулирование & Субсидии</span>
+                        <i class="fas fa-landmark"></i>
+                    </h3>
+                    <div class="space-y-2.5 text-xs">
+                        <div>
+                            <label class="block text-[10px] uppercase text-slate-400 mb-1">Режим регулирования</label>
+                            <select id="g_govReg" class="w-full bg-slate-950 border border-slate-800 rounded p-2 text-amber-300 font-bold" onchange="updateAll()">
+                                <option value="none" selected>Свободное рыночное ценообразование</option>
+                                <option value="ceiling">Потолок цен (Price Ceiling)</option>
+                                <option value="subsidy">Госсубсидирование / ГЧП (s, ₸/ед)</option>
+                            </select>
+                        </div>
+                        <div id="subsidy_block">
+                            <label class="block text-[10px] uppercase text-slate-400 mb-1">Субсидия государства (s, ₸/ед)</label>
+                            <input type="number" id="g_subsidy_val" readonly value="0" class="w-full bg-slate-900/80 border border-slate-800 rounded p-2 font-mono text-amber-300 font-bold cursor-not-allowed">
+                        </div>
+                        <div id="ceiling_block" class="hidden">
+                            <label class="block text-[10px] uppercase text-slate-400 mb-1">Макс. Цена Потолка (P_max, ₸)</label>
+                            <input type="number" id="g_ceiling_val" readonly value="0" class="w-full bg-slate-900/80 border border-slate-800 rounded p-2 font-mono text-red-400 font-bold cursor-not-allowed">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ПАМЯТКА ПО ПЕРЕСЕЧЕНИЯМ ГРАФИКОВ -->
+            <details class="custom-card p-4 text-xs text-slate-300 cursor-pointer">
+                <summary class="font-bold text-indigo-400 uppercase tracking-wider flex items-center justify-between">
+                    <span><i class="fas fa-chart-line mr-2"></i>Памятка: пересечения графиков и концепции курса (MR=MC, TR=TC, MC=MB)</span>
+                    <i class="fas fa-chevron-down"></i>
+                </summary>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 pt-3 mt-3 border-t border-slate-800 text-[11px]">
+                    <div class="bg-slate-950/60 p-3 rounded border border-slate-800">
+                        <span class="text-purple-400 font-bold block mb-1">1. Пересечение MR = MC (Вкладка 5):</span>
+                        Меняйте цену <b>Pd</b>, пока белая вертикаль выпуска <b>Q_act</b> не встанет точно в точку пересечения <b>MR</b> и <b>MC</b> (а зелёная дуга прибыли π(Q) — на максимум).
+                    </div>
+                    <div class="bg-slate-950/60 p-3 rounded border border-slate-800">
+                        <span class="text-emerald-400 font-bold block mb-1">2. Пересечение TR = TC (Вкладка 3):</span>
+                        Точка пересечения синей линии <b>TR</b> и красной кривой <b>TC</b> показывает порог безубыточности <b>BEP (ед.)</b>. Считайте координату Q глазами и сопоставьте с <b>Q_act</b>.
+                    </div>
+                    <div class="bg-slate-950/60 p-3 rounded border border-slate-800">
+                        <span class="text-blue-400 font-bold block mb-1">3. Пересечение D = S и DWL (Вкладка 4):</span>
+                        Пересечение <b>D(Q)</b> и <b>S(Q)</b> показывает рыночный баланс. Потолок цен или отклонение от оптимума формируют красный треугольник потерь <b>DWL</b>.
+                    </div>
+                    <div class="bg-slate-950/60 p-3 rounded border border-slate-800">
+                        <span class="text-amber-400 font-bold block mb-1">4. Общественный оптимум MC = MB:</span>
+                        Для некоммерческих, медицинских, образовательных и ГЧП-проектов критерий эффективности — равенство предельных социальных издержек и выгод (<b>MC = MB</b>), субсидии и учёт внешних эффектов.
+                    </div>
+                </div>
+            </details>
+
+            <!-- НАВИГАЦИЯ ПО ВКЛАДКАМ -->
+            <div class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-2 border-b border-slate-800 pb-2 text-xs font-semibold uppercase tracking-wider">
+                <button onclick="switchTab('tab-pnl')" data-target="tab-pnl" class="tab-btn active px-2 py-2.5 rounded-lg border border-slate-700 bg-slate-900 text-slate-200 text-center truncate cursor-pointer">
+                    <i class="fas fa-wallet mr-1"></i> 1. P&L и Налоги
+                </button>
+                <button onclick="switchTab('tab-factors')" data-target="tab-factors" class="tab-btn px-2 py-2.5 rounded-lg border border-slate-800 bg-slate-950 text-slate-500 text-center truncate cursor-pointer">
+                    <i class="fas fa-wind mr-1"></i> 2. Шоки D и S
+                </button>
+                <button onclick="switchTab('tab-bep')" data-target="tab-bep" class="tab-btn px-2 py-2.5 rounded-lg border border-slate-800 bg-slate-950 text-slate-500 text-center truncate cursor-pointer">
+                    <i class="fas fa-calculator mr-1"></i> 3. CVP & BEP
+                </button>
+                <button onclick="switchTab('tab-surplus')" data-target="tab-surplus" class="tab-btn px-2 py-2.5 rounded-lg border border-slate-800 bg-slate-950 text-slate-500 text-center truncate cursor-pointer">
+                    <i class="fas fa-chart-area mr-1"></i> 4. Равновесие
+                </button>
+                <button onclick="switchTab('tab-marginal')" data-target="tab-marginal" class="tab-btn px-2 py-2.5 rounded-lg border border-slate-800 bg-slate-950 text-slate-500 text-center truncate cursor-pointer">
+                    <i class="fas fa-balance-scale mr-1"></i> 5. MR = MC
+                </button>
+                <button onclick="switchTab('tab-market')" data-target="tab-market" class="tab-btn px-2 py-2.5 rounded-lg border border-slate-800 bg-slate-950 text-slate-500 text-center truncate cursor-pointer">
+                    <i class="fas fa-cubes mr-1"></i> 6. Анализ Затрат
+                </button>
+                <button onclick="switchTab('tab-passport')" data-target="tab-passport" class="tab-btn px-2 py-2.5 rounded-lg border border-emerald-500 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-center truncate shadow-lg shadow-emerald-900/40 cursor-pointer">
+                    <i class="fas fa-paper-plane mr-1"></i> 7. Ведомость
+                </button>
+            </div>
+
+            <!-- ВКЛАДКА 1: P&L -->
+            <div id="tab-pnl" class="tab-content active space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="custom-card p-5 space-y-3 text-xs">
+                        <h4 class="font-bold text-sm uppercase text-slate-300 border-b border-slate-800 pb-2">Годовой Финансовый отчет (P&L)</h4>
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between p-2 rounded bg-slate-950/50"><span class="text-slate-400">Фактический объем (Q_act):</span><span class="font-mono font-bold text-indigo-300" id="pnl_q_act">0 ед/год</span></div>
+                            <div class="flex justify-between p-2 rounded bg-slate-950/50"><span class="text-slate-400">Выручка от продаж (TR sales):</span><span class="font-mono font-bold text-blue-400" id="pnl_tr">0 ₸</span></div>
+                            <div class="flex justify-between p-2 rounded bg-slate-950/50"><span class="text-slate-400">Субсидии государства:</span><span class="font-mono font-bold text-amber-400" id="pnl_sub">0 ₸</span></div>
+                            <div class="flex justify-between p-2 rounded bg-slate-950/50"><span class="text-slate-400">Переменные затраты (TVC):</span><span class="font-mono text-red-400" id="pnl_tvc">0 ₸</span></div>
+                            <div class="flex justify-between p-2 rounded bg-indigo-950/30 border border-indigo-900/40 font-bold"><span class="text-indigo-300">Маржинальный доход (CM):</span><span class="font-mono text-indigo-200" id="pnl_cm">0 ₸</span></div>
+                            <div class="flex justify-between p-2 rounded bg-slate-950/50"><span class="text-slate-400">Постоянные затраты (FC):</span><span class="font-mono text-amber-400" id="pnl_fc">0 ₸</span></div>
+                            <div class="flex justify-between p-2 rounded bg-slate-950/50"><span class="text-slate-400">EBITDA:</span><span class="font-mono font-bold text-slate-200" id="pnl_ebitda">0 ₸</span></div>
+                            <div class="flex justify-between p-2 rounded bg-slate-950/50"><span class="text-slate-400">Амортизация:</span><span class="font-mono text-slate-400" id="pnl_dep">0 ₸</span></div>
+                            <div class="flex justify-between p-2 rounded bg-slate-950/50"><span class="text-slate-400">EBIT (Операционная прибыль):</span><span class="font-mono font-bold text-slate-200" id="pnl_ebit">0 ₸</span></div>
+                            <div class="flex justify-between p-2 rounded bg-slate-950/50"><span class="text-slate-400">Проценты по займу:</span><span class="font-mono text-slate-400" id="pnl_int">0 ₸</span></div>
+                            <div class="flex justify-between p-2 rounded bg-slate-950/50"><span class="text-slate-400">EBT (Прибыль до налогов):</span><span class="font-mono font-bold text-slate-200" id="pnl_ebt">0 ₸</span></div>
+                            <div class="flex justify-between p-2 rounded bg-slate-950/50"><span class="text-slate-400">Налог на прибыль (КПН):</span><span class="font-mono text-red-400" id="pnl_tax">0 ₸</span></div>
+                            <div class="flex justify-between p-2.5 rounded bg-emerald-950/30 border border-emerald-900/40 text-sm font-bold"><span class="text-emerald-400">Чистая прибыль (EAT):</span><span class="font-mono text-emerald-300" id="pnl_eat">0 ₸</span></div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-2 custom-card p-5 space-y-4">
+                        <h4 class="font-bold text-sm uppercase text-slate-300 border-b border-slate-800 pb-2">Каскадная диаграмма формирования прибыли (Waterfall)</h4>
+                        <div class="chart-container"><canvas id="chartWaterfall"></canvas></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ВКЛАДКА 2: ШОКИ И ДЕТЕРМИНАНТЫ -->
+            <div id="tab-factors" class="tab-content space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="custom-card p-5 space-y-4 text-xs">
+                        <h4 class="font-bold text-sm uppercase text-slate-300 border-b border-slate-800 pb-2">Детерминанты Спроса и Предложения</h4>
+                        <div class="space-y-3">
+                            <div class="bg-blue-950/20 p-3 rounded-lg border border-blue-900/30 space-y-2.5">
+                                <span class="font-bold text-blue-400 block uppercase text-[10px]">Шоки спроса (Shift D)</span>
+                                <div>
+                                    <input type="text" id="lbl_shock_d1_input" placeholder="Детерминант D1 (Доходы / Спрос)" class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-slate-200 mb-1 text-[11px]" oninput="updateAll()">
+                                    <label class="flex justify-between text-[10px] mb-1"><span class="text-slate-400">Сдвиг D1:</span><span id="val_s_d1" class="font-mono text-blue-300">0%</span></label>
+                                    <input type="range" id="f_d1" min="-40" max="40" step="5" value="0" class="w-full accent-blue-500" oninput="updateAll()">
+                                </div>
+                                <div>
+                                    <input type="text" id="lbl_shock_d2_input" placeholder="Детерминант D2 (Сезон / Тренд)" class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-slate-200 mb-1 text-[11px]" oninput="updateAll()">
+                                    <label class="flex justify-between text-[10px] mb-1"><span class="text-slate-400">Сдвиг D2:</span><span id="val_s_d2" class="font-mono text-blue-300">0%</span></label>
+                                    <input type="range" id="f_d2" min="-40" max="40" step="5" value="0" class="w-full accent-blue-500" oninput="updateAll()">
+                                </div>
+                            </div>
+                            <div class="bg-amber-950/20 p-3 rounded-lg border border-amber-900/30 space-y-2.5">
+                                <span class="font-bold text-amber-400 block uppercase text-[10px]">Шоки предложения (Shift S)</span>
+                                <div>
+                                    <input type="text" id="lbl_shock_s1_input" placeholder="Рост цен ресурсов (S1)" class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-slate-200 mb-1 text-[11px]" oninput="updateAll()">
+                                    <label class="flex justify-between text-[10px] mb-1"><span class="text-slate-400">Цены ресурсов (+VC):</span><span id="val_s_s1" class="font-mono text-red-300">0%</span></label>
+                                    <input type="range" id="f_s1" min="-40" max="40" step="5" value="0" class="w-full accent-red-500" oninput="updateAll()">
+                                </div>
+                                <div>
+                                    <input type="text" id="lbl_shock_s2_input" placeholder="Технологический эффект (S2)" class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-slate-200 mb-1 text-[11px]" oninput="updateAll()">
+                                    <label class="flex justify-between text-[10px] mb-1"><span class="text-slate-400">Технологии (−VC):</span><span id="val_s_s2" class="font-mono text-emerald-300">0%</span></label>
+                                    <input type="range" id="f_s2" min="-40" max="40" step="5" value="0" class="w-full accent-emerald-500" oninput="updateAll()">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-2 custom-card p-5 space-y-4">
+                        <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+                            <h4 class="font-bold text-sm uppercase text-slate-300">Пересечение функций спроса D(Q) и предложения S(Q)</h4>
+                            <span class="text-[11px] font-mono text-slate-400">Белая линия — текущий выпуск Q_act</span>
+                        </div>
+                        <div class="chart-container"><canvas id="chartFactors"></canvas></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ВКЛАДКА 3: CVP & BEP -->
+            <div id="tab-bep" class="tab-content space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="custom-card p-5 space-y-4 text-xs">
+                        <h4 class="font-bold text-sm uppercase text-slate-300 border-b border-slate-800 pb-2">CVP-показатели и анализ пересечения</h4>
+                        <div class="space-y-2.5">
+                            <div class="p-2.5 bg-slate-950/60 rounded border border-slate-800">
+                                <span class="text-slate-400 block text-[10px] uppercase">Средний маржинальный доход на ед. (MCU):</span>
+                                <span class="text-sm font-mono font-bold text-slate-100" id="cvp_mcu">0 ₸</span>
+                            </div>
+                            <div class="p-2.5 bg-slate-950/60 rounded border-l-2 border-amber-500">
+                                <span class="text-amber-400 block text-[10px] uppercase">Запас прочности (MoS):</span>
+                                <span class="text-sm font-mono font-bold" id="cvp_mos">0%</span>
+                            </div>
+                            <div class="p-2.5 bg-slate-950/60 rounded border-l-2 border-indigo-500">
+                                <span class="text-indigo-400 block text-[10px] uppercase">Операционный рычаг (DOL):</span>
+                                <span class="text-sm font-mono font-bold text-indigo-300" id="cvp_dol">0.00</span>
+                            </div>
+                            <div class="p-3 bg-indigo-950/25 rounded-lg border border-indigo-500/30 text-[11px] text-slate-300 leading-relaxed">
+                                <b class="text-indigo-300 block mb-1"><i class="fas fa-crosshairs mr-1"></i>Как найти точку безубыточности (BEP):</b>
+                                На графике справа точка пересечения синей линии выручки <b>TR</b> и красной кривой издержек <b>TC</b> показывает точный объём безубыточности <b>BEP (ед.)</b>. Считайте координату Q глазами и впишите её в Блок 2.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-2 custom-card p-5 space-y-4">
+                        <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+                            <h4 class="font-bold text-sm uppercase text-slate-300">График CVP: пересечение TR(Q) и TC(Q)</h4>
+                            <span class="text-[11px] font-mono text-emerald-400">Белый пунктир — текущий выпуск Q_act</span>
+                        </div>
+                        <div class="chart-container"><canvas id="chartBEP"></canvas></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ВКЛАДКА 4: РАВНОВЕСИЕ И РЕГУЛИРОВАНИЕ -->
+            <div id="tab-surplus" class="tab-content space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="custom-card p-5 space-y-4 text-xs">
+                        <h4 class="font-bold text-sm uppercase text-slate-300 border-b border-slate-800 pb-2">Общественное Благосостояние</h4>
+                        <div class="space-y-2">
+                            <div class="flex justify-between p-2 rounded bg-slate-950/50"><span class="text-slate-400">Излишек потребителя (CS):</span><span class="font-mono font-bold text-blue-400" id="sur_cs">0 ₸</span></div>
+                            <div class="flex justify-between p-2 rounded bg-slate-950/50"><span class="text-slate-400">Излишек производителя (PS):</span><span class="font-mono font-bold text-amber-400" id="sur_ps">0 ₸</span></div>
+                            <div class="flex justify-between p-2 rounded bg-slate-950/50"><span class="text-slate-400">Расходы бюджета (G = s·Q):</span><span class="font-mono font-bold text-red-400" id="sur_g">0 ₸</span></div>
+                            <div id="social_q_row" class="hidden flex justify-between p-2 rounded bg-indigo-950/30 border border-indigo-800/40"><span class="text-indigo-300 font-bold">Общественный оптимум Q (MC = MB):</span><span class="font-mono font-bold text-indigo-200" id="sur_qsocial">0 ед</span></div>
+                            <div id="deficit_row" class="hidden flex justify-between p-2 rounded bg-red-950/30 border border-red-900/40"><span class="text-red-400 font-bold">Дефицит товара (Qd − Qs):</span><span class="font-mono font-bold text-red-300" id="sur_deficit">0 ед</span></div>
+                            <div class="flex justify-between p-2.5 rounded bg-red-950/50 border border-red-600 shadow-lg"><span class="text-red-300 font-bold flex items-center gap-1.5"><i class="fas fa-triangle-exclamation text-red-500"></i> Потери общества (DWL):</span><span class="font-mono font-black text-red-400 text-sm" id="sur_dwl">0 ₸</span></div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-2 custom-card p-5 space-y-4">
+                        <h4 class="font-bold text-sm uppercase text-slate-300 border-b border-slate-800 pb-2">Модель Маршалла: пересечение D(Q), S(Q) и площадь потерь DWL</h4>
+                        <div class="chart-container"><canvas id="chartSurplus"></canvas></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ВКЛАДКА 5: MR = MC -->
+            <div id="tab-marginal" class="tab-content space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="custom-card p-5 space-y-4 text-xs">
+                        <h4 class="font-bold text-sm uppercase text-slate-300 border-b border-slate-800 pb-2">Поиск оптимума по пересечению MR = MC</h4>
+                        <div class="space-y-3">
+                            <div class="p-2.5 bg-slate-950/60 rounded border border-slate-800 text-[11px] text-slate-300" id="optimum_type_label">
+                                Режим: поиск оптимума по пересечению кривых
+                            </div>
+                            <div class="p-2.5 rounded bg-slate-950/60 border-l-2 border-indigo-500 flex justify-between">
+                                <span class="text-slate-400">Ваша текущая цена Pd:</span>
+                                <span class="font-mono font-bold text-indigo-300" id="m_cur_p">0 ₸</span>
+                            </div>
+                            <div class="p-2.5 rounded bg-slate-950/60 border-l-2 border-purple-500 flex justify-between">
+                                <span class="text-slate-400">Ваш текущий выпуск Q_act:</span>
+                                <span class="font-mono font-bold text-purple-300" id="m_cur_q">0 ед.</span>
+                            </div>
+                            <div class="p-2.5 rounded bg-slate-950/60 border-l-2 border-emerald-500 flex justify-between">
+                                <span class="text-slate-400">Текущая EBITDA при Pd:</span>
+                                <span class="font-mono font-bold text-emerald-300" id="m_cur_ebitda">0 ₸</span>
+                            </div>
+                            <div class="p-3 bg-purple-950/25 rounded-lg border border-purple-500/30 text-[11px] text-slate-300 leading-relaxed">
+                                <b class="text-purple-300 block mb-1"><i class="fas fa-sliders mr-1"></i>Инструкция по настройке:</b>
+                                Меняйте управленческую цену <b>Pd</b> в блоке «1. Продукт & Масштаб» сверху. На нижнем графике белая вертикальная линия <b>Q_act</b> должна совпасть с точкой пересечения <b>MR</b> и <b>MC</b> (а на верхнем графике — с вершиной зелёной дуги прибыли <b>π(Q)</b>).
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-2 space-y-4">
+                        <div class="custom-card p-4">
+                            <div class="flex justify-between items-center mb-2">
+                                <h5 class="font-bold text-xs uppercase text-slate-300">1. Выручка TR, Издержки TC и Дуга Прибыли π(Q)</h5>
+                                <span class="text-[10px] font-mono text-slate-400">Белая линия — текущий Q_act</span>
+                            </div>
+                            <div class="chart-container" style="height: 185px;"><canvas id="chartMarginalTop"></canvas></div>
+                        </div>
+                        <div class="custom-card p-4">
+                            <div class="flex justify-between items-center mb-2">
+                                <h5 class="font-bold text-xs uppercase text-slate-300">2. Пересечение предельного дохода MR(Q) и предельных издержек MC(Q)</h5>
+                                <span class="text-[10px] font-mono text-purple-300">Совместите белый пунктир с пересечением MR = MC</span>
+                            </div>
+                            <div class="chart-container" style="height: 185px;"><canvas id="chartMarginalBottom"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ВКЛАДКА 6: АНАЛИЗ ЗАТРАТ -->
+            <div id="tab-market" class="tab-content space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="custom-card p-5 space-y-4 text-xs">
+                        <h4 class="font-bold text-sm uppercase text-slate-300 border-b border-slate-800 pb-2">Анализ Издержек & Эффект Масштаба</h4>
+                        <div class="space-y-2">
+                            <div class="p-2.5 bg-slate-950/60 rounded border border-slate-800 text-[11px] text-slate-300">
+                                <i class="fas fa-chart-simple text-purple-400 mr-1"></i>
+                                Найдите на графике справа нижнюю точку фиолетовой кривой средних издержек <b>ATC (₸/ед)</b> — это технологический минимум издержек и ориентир барьеров входа.
+                            </div>
+                            <div class="flex justify-between items-center pt-2">
+                                <label class="block font-bold text-indigo-300 uppercase tracking-wider text-[10px]">Анализ структуры затрат (60–130 слов):</label>
+                                <span class="font-mono text-[10px]"><span id="cost_word_counter" class="text-amber-400 font-bold">0</span> / 60–130 слов</span>
+                            </div>
+                            <textarea id="costStructureExplanation" oninput="trackTyping('costStructureExplanation'); checkCostWordCount()" class="w-full bg-slate-950 border border-slate-800 rounded p-2.5 text-slate-200 text-xs h-44 resize-none focus:ring-1 focus:ring-indigo-500 leading-relaxed" placeholder="Опишите соотношение FC и TVC, точку минимума ATC на графике, эффект масштаба как барьер входа на рынок и минимум 2 рассчитанные цифры из модели..."></textarea>
+                            <span id="cost_status" class="text-[10px] text-red-400 block font-bold">Требуется от 60 до 130 слов</span>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-2 custom-card p-5 space-y-4">
+                        <h4 class="font-bold text-sm uppercase text-slate-300 border-b border-slate-800 pb-2">Динамика TR, TC, FC, VC и средних издержек ATC(Q)</h4>
+                        <div class="chart-container"><canvas id="chartMarketStructure"></canvas></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ВКЛАДКА 7: ПАСПОРТ ПРОЕКТА И ВЕДОМОСТЬ -->
+            <div id="tab-passport" class="tab-content space-y-6">
+                <div class="custom-card p-6 border-l-4 border-emerald-500 space-y-6">
+                    <div class="border-b border-slate-800 pb-3 flex flex-wrap justify-between items-center gap-2">
+                        <h3 class="text-md font-bold text-white uppercase tracking-wider">Финальный аналитический паспорт проекта</h3>
+                        <span class="text-xs font-mono font-bold text-emerald-400 bg-emerald-950/50 px-3 py-1 rounded">Письменная защита MBA (210–420 слов)</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between"><label class="font-bold text-indigo-300 uppercase tracking-wider text-[10px]">1. Тип рынка, барьеры входа, эластичность |Ed| и MR = MC (30–60 слов):</label><span id="w_b1" class="font-mono text-[10px] text-amber-400">0 сл</span></div>
+                            <textarea id="p_block1" oninput="trackTyping('p_block1'); validatePassport()" class="w-full bg-slate-950 border border-slate-800 rounded p-2.5 text-slate-200 h-24 resize-none" placeholder="Укажите структуру рынка (монополия, олигополия/Курно, монопол. или соверш. конкуренция), барьеры входа, эластичность |Ed|, цену Pd и выпуск Q_act по пересечению MR=MC..."></textarea>
+                        </div>
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between"><label class="font-bold text-indigo-300 uppercase tracking-wider text-[10px]">2. Риски (TR=TC / BEP, MoS, DOL), налоги и процентная нагрузка (30–60 слов):</label><span id="w_b2" class="font-mono text-[10px] text-amber-400">0 сл</span></div>
+                            <textarea id="p_block2" oninput="trackTyping('p_block2'); validatePassport()" class="w-full bg-slate-950 border border-slate-800 rounded p-2.5 text-slate-200 h-24 resize-none" placeholder="Укажите точку пересечения TR=TC (BEP), запас прочности MoS (%), DOL, а также влияние процентных платежей (EBIT→EBT) и ставки налога КПН на EAT..."></textarea>
+                        </div>
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between"><label class="font-bold text-indigo-300 uppercase tracking-wider text-[10px]">3. Сдвиги D и S, госрегулирование, субсидии и потери DWL (30–60 слов):</label><span id="w_b3" class="font-mono text-[10px] text-amber-400">0 сл</span></div>
+                            <textarea id="p_block3" oninput="trackTyping('p_block3'); validatePassport()" class="w-full bg-slate-950 border border-slate-800 rounded p-2.5 text-slate-200 h-24 resize-none" placeholder="Опишите сдвиги D и S, влияние потолка цен или госсубсидий, расходы бюджета и величину потерь благосостояния общества DWL..."></textarea>
+                        </div>
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between"><label class="font-bold text-indigo-300 uppercase tracking-wider text-[10px]">4. Управленческое решение: коммерческий эффект (EAT) и MC = MB (30–60 слов):</label><span id="w_b4" class="font-mono text-[10px] text-amber-400">0 сл</span></div>
+                            <textarea id="p_block4" oninput="trackTyping('p_block4'); validatePassport()" class="w-full bg-slate-950 border border-slate-800 rounded p-2.5 text-slate-200 h-24 resize-none" placeholder="Обоснуйте управленческий выбор: чистую прибыль EAT, а для социальных/ГЧП/некоммерческих решений — критерий равенства предельных издержек и выгод MC = MB..."></textarea>
+                        </div>
+                        <div class="col-span-1 md:col-span-2 space-y-1.5 border-t border-slate-800 pt-3">
+                            <div class="flex justify-between"><label class="font-bold text-amber-300 uppercase tracking-wider text-[10px]">5. Экстерналии (внешние эффекты), асимметрия информации и ограничения (25–50 слов):</label><span id="w_b5" class="font-mono text-[10px] text-amber-400">0 сл</span></div>
+                            <textarea id="p_block5" oninput="trackTyping('p_block5'); validatePassport()" class="w-full bg-slate-950 border border-slate-800 rounded p-2.5 text-slate-200 h-20 resize-none" placeholder="Укажите положительные/отрицательные внешние эффекты (экстерналии), риски асимметрии информации на рынке и допущения модели..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-slate-800 pt-4 space-y-3">
+                        <div>
+                            <h4 class="font-bold text-indigo-300 uppercase tracking-wider text-[11px]">Числовой лист ответа</h4>
+                            <p class="text-[11px] text-slate-400 mt-1">Перенесите рассчитанные значения из модели. Сервер проверяет эти поля по допустимым отклонениям и соответствующему режиму рынка.</p>
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-2">
+                            <input type="number" id="ans_price" placeholder="P* / Pmax, ₸" class="bg-slate-950 border border-slate-700 rounded p-2 text-indigo-200 font-mono">
+                            <input type="number" id="ans_q" placeholder="Q*, ед." class="bg-slate-950 border border-slate-700 rounded p-2 text-indigo-200 font-mono">
+                            <input type="number" id="ans_tr" placeholder="TR, ₸" class="bg-slate-950 border border-slate-700 rounded p-2 text-indigo-200 font-mono">
+                            <input type="number" id="ans_eat" placeholder="EAT, ₸" class="bg-slate-950 border border-slate-700 rounded p-2 text-indigo-200 font-mono">
+                            <input type="number" id="ans_bep" placeholder="BEP, ед." class="bg-slate-950 border border-slate-700 rounded p-2 text-indigo-200 font-mono">
+                            <input type="number" id="ans_mos" step="0.1" placeholder="MoS, %" class="bg-slate-950 border border-slate-700 rounded p-2 text-indigo-200 font-mono">
+                            <input type="number" id="ans_dol" step="0.01" placeholder="DOL" class="bg-slate-950 border border-slate-700 rounded p-2 text-indigo-200 font-mono">
+                            <input type="number" id="ans_dwl" placeholder="DWL, ₸" class="bg-slate-950 border border-slate-700 rounded p-2 text-indigo-200 font-mono">
+                            <input type="number" id="ans_social_q" placeholder="Q social (0 если нет)" class="bg-slate-950 border border-slate-700 rounded p-2 text-indigo-200 font-mono">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap justify-between items-center gap-3 border-t border-slate-800 pt-4">
+                        <div class="space-y-1">
+                            <div class="text-xs font-mono text-slate-400">Общий объём защиты: <span id="passport_words" class="font-bold text-amber-400">0</span> / 210–420 слов</div>
+                            <div id="submitStatusMsg" class="text-xs min-h-[18px]"></div>
+                        </div>
+                        <button id="submitBtn" type="button" disabled onclick="submitExamToGoogleSheets()" class="bg-slate-800 opacity-50 cursor-not-allowed text-white font-bold py-3 px-8 rounded-lg text-xs uppercase tracking-wider transition flex items-center gap-2">
+                            <i class="fas fa-paper-plane"></i> Сдать проект в ведомость
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwItpc8AfgDldMDSlzE6BK0qGdCv0sFdsJh6rahbTcPXCc-jhyxzvruJ1CyXbtItquy/exec";
+        const EXAM_DURATION_MS = 80 * 60 * 1000;
+
+        // 25 персональных кейсов под место работы и отрасль каждого слушателя + #26 ТЕСТ (правила оценки скрыты в Code.gs)
+        const STUDENTS_DATA = [
+            {
+                id: 1, name: "Жумабеков Жасулан Нурланович", group: "МВА-В25-МД",
+                companyRole: "Западно-Казахстанский областной филиал АО «Халык Банк» • Директор филиала",
+                scheduleNote: "Поток 19.12 (перенос на неделю)",
+                project: {
+                    sector: "Банковский сектор • Региональный филиал",
+                    name: "Цифровой кредитный скоринг МСБ vs штат менеджеров",
+                    p: 180000, q: 120, fc: 7200000, avc: 55000,
+                    marketType: "monopolistic", tax: "0.20", gov: "none", sub: 0, ceiling: 0
+                },
+                taskText: "Банковский рынок Казахстана работает в структуре олигополии с высокими регуляторными барьерами входа. Оцените внедрение цифрового скоринга МСБ (рост постоянных ИТ-затрат FC при экономии на ручной проверке заявок) на фоне удорожания фондирования (S1 = +20%) и стандартного КПН 20%. Найдите по пересечению MR = MC оптимальную цену продукта Pd и удержите чистую прибыль EAT > 0 с запасом прочности MoS >= 12%."
+            },
+            {
+                id: 2, name: "Уресаев Асхат Ордабекович", group: "МВА-В25-МД",
+                companyRole: "Tengizchevroil • Team Lead",
+                scheduleNote: "Поток 19.12 (перенос на неделю)",
+                project: {
+                    sector: "Нефтегазовый сектор • Инжиниринг и добыча",
+                    name: "Предиктивная диагностика скважин и оборудования",
+                    p: 450000, q: 60, fc: 9500000, avc: 140000,
+                    marketType: "monopolistic", tax: "0.20", gov: "none", sub: 0, ceiling: 0
+                },
+                taskText: "Сырьевой и нефтесервисный сектор характеризуется олигополией и капиталоёмкими барьерами входа. Смоделируйте внедрение цифрового мониторинга и предиктивной диагностики (технологическое снижение переменных затрат S2 = +25% при высоких FC) на фоне охлаждения спроса (D1 = −15%). По пересечению MR = MC подберите цену Pd, оцените точку безубыточности по TR = TC и удержите MoS >= 15%."
+            },
+            {
+                id: 3, name: "Болатова Жанерке Ерлановна", group: "МВА-В26-МД",
+                companyRole: "Карагандинский медицинский университет • Декан школы резидентуры и профессионального развития",
+                scheduleNote: "Поток 19.12 (перенос на неделю)",
+                project: {
+                    sector: "Высшее медицинское образование • Симуляционный центр",
+                    name: "Программа подготовки резидентов и парамедиков (симуляторы)",
+                    p: 120000, q: 250, fc: 11000000, avc: 35000,
+                    marketType: "monopolistic", tax: "0.05", gov: "subsidy", sub: 25000, ceiling: 0, ext: 25000
+                },
+                taskText: "Оцените запуск новой программы резидентуры и подготовки парамедиков с закупом современных медицинских манекенов-тренажёров (высокие FC, социальная ставка КПН 5%, госсубсидия s = 25 000 ₸/слушатель). Учтите положительные внешние эффекты (экстерналии) в здравоохранении и принцип общественного оптимума MC = MB. Найдите оптимум по пересечению графиков и порог безубыточности TR = TC при росте набора D1 = +15%."
+            },
+            {
+                id: 4, name: "Болат Қуаныш Болатұлы", group: "МВА-В26-МД",
+                companyRole: "Smart IT Solution • Директор",
+                scheduleNote: "Поток 19.12 (перенос на неделю)",
+                project: {
+                    sector: "IT & Искусственный интеллект • B2B-разработка",
+                    name: "AI-модуль автоматизации корпоративных процессов",
+                    p: 240000, q: 80, fc: 7500000, avc: 55000,
+                    marketType: "monopolistic", tax: "0.20", gov: "none", sub: 0, ceiling: 0
+                },
+                taskText: "IT-сектор сочетает монополистическую конкуренцию с эффектом масштаба и информационной асимметрией для заказчика при внедрении ИИ. Оцените инвестиции в разработку AI-решения (высокие первоначальные FC и удорожание R&D-кадров S1 = +15%) на фоне роста спроса на автоматизацию (D1 = +20%). Найдите по пересечению MR = MC цену подписки Pd, оцените внешние эффекты цифровизации и обеспечьте MoS >= 18%."
+            },
+            {
+                id: 5, name: "Симакова Юлия Сергеевна", group: "МВА-В26-МД",
+                companyRole: "ТОО «Optimum Media Solutions» • Media Group Head",
+                scheduleNote: "Поток 19.12 (перенос на неделю)",
+                project: {
+                    sector: "Медиаиндустрия & Продюсирование контента",
+                    name: "Инвестиции в продюсирование коммерческого видеопроекта",
+                    p: 95000, q: 220, fc: 7800000, avc: 28000,
+                    marketType: "monopolistic", tax: "0.20", gov: "none", sub: 0, ceiling: 0
+                },
+                taskText: "Медийный и кино-рекламный рынок работает в модели монополистической конкуренции с высокими невозвратными бюджетами производства (FC) и высокой ценовой эластичностью |Ed|. Смоделируйте сжатие рекламных бюджетов клиентов (D1 = −15% и пессимистичный сценарий). По пересечению MR = MC подберите цену размещения Pd, чтобы окупить вложения (EAT > 0) и определить точку безубыточности по TR = TC."
+            },
+            {
+                id: 6, name: "Еменов Гафур Галымович", group: "МВА-О26-МД",
+                companyRole: "АО «Казпромгеофизика» • Главный инженер",
+                scheduleNote: "Поток 19.12 (перенос на неделю)",
+                project: {
+                    sector: "Промышленная геофизика • Сервис недропользователей",
+                    name: "Модернизация парка цифровой геофизической аппаратуры",
+                    p: 380000, q: 55, fc: 8200000, avc: 125000,
+                    marketType: "monopolistic", tax: "0.20", gov: "none", sub: 0, ceiling: 0
+                },
+                taskText: "Промышленная геофизика требует высоких постоянных затрат на оборудование (FC) и лицензионных барьеров входа при тендерной борьбе за месторождения. Смоделируйте удорожание импортных датчиков и комплектующих (S1 = +20%) при базовом спросе. Найдите по пересечению MR = MC оптимальный объём партий Q_act и цену Pd, удержав MoS >= 12%."
+            },
+            {
+                id: 7, name: "Кабылжанов Данияр Бауржанович", group: "МВА-О26-МД",
+                companyRole: "АО «Пассажирские перевозки» • Главный менеджер Группы по маркетингу",
+                scheduleNote: "Поток 19.12 (перенос на неделю)",
+                project: {
+                    sector: "Железнодорожные пассажирские перевозки • Маркетинг",
+                    name: "Фирменный горячий бешбармак в поездах («эффект IKEA / VW»)",
+                    p: 3800, q: 18000, fc: 16000000, avc: 1400,
+                    marketType: "monopolistic", tax: "0.20", gov: "subsidy", sub: 500, ceiling: 0, ext: 500
+                },
+                taskText: "Кейс якорного продукта в поездах: внедрение фирменного стандартизированного горячего бешбармака по доступной цене (по аналогии с фрикадельками IKEA и сосисками Volkswagen — продукт-магнит, ради которого пассажиры выбирают поездку). Оцените эффект частичного субсидирования тарифа (s = 500 ₸/порция), найдите цену Pd по пересечению MR = MC и покажите, как рост ценности снижает эластичность |Ed| при MoS >= 15%."
+            },
+            {
+                id: 8, name: "Кострецов Виктор Николаевич", group: "МВА-О26-МД",
+                companyRole: "ТОО «ТрастМашОйл-Казахстан» • Директор",
+                scheduleNote: "Поток 19.12 (перенос на неделю)",
+                project: {
+                    sector: "Поставки нефтегазового оборудования • B2B-инжиниринг",
+                    name: "Прямые поставки европейского/итальянского оборудования vs дилеры",
+                    p: 520000, q: 40, fc: 7600000, avc: 185000,
+                    marketType: "monopolistic", tax: "0.20", gov: "none", sub: 0, ceiling: 0
+                },
+                taskText: "Импорт и поставка промышленного нефтегазового оборудования (включая европейские/итальянские узлы) зависят от логистических и валютных шоков предложения. Смоделируйте рост закупочных и транспортных затрат (S1 = +25%) в оптимистичном сценарии спроса. Найдите по пересечению MR = MC цену контракта Pd, оцените операционный рычаг DOL и удержите EAT > 0."
+            },
+            {
+                id: 9, name: "Тажихан Ажар Шарханқызы", group: "МВА-О26-МД",
+                companyRole: "АО «Эйр Астана» • Бортпроводник",
+                scheduleNote: "Поток 19.12 (перенос на неделю)",
+                project: {
+                    sector: "Гражданская авиация • Управление сбоями рейсов",
+                    name: "Кейс отмены рейса KC 8285 Алматы — Мале (циклон «Каани»)",
+                    p: 280000, q: 160, fc: 14500000, avc: 95000,
+                    marketType: "monopolistic", tax: "0.20", gov: "ceiling", sub: 0, ceiling: 224000
+                },
+                taskText: "Реальный кейс авиарынка (11.12.2026): из-за тропического циклона «Каани» отменён рейс KC 8285 Алматы — Мале (Мальдивы), пассажирам предложено бесплатное перебронирование или полный возврат билета. Смоделируйте шок спроса (D1 = −20%) и внешнее тарифное ограничение (Потолок цен P_max = 224 000 ₸, т.е. 80% от P0), оценив возникший дефицит мест (Qd − Qs), асимметрию информации и потери общества DWL > 0."
+            },
+            {
+                id: 10, name: "Тілеужанова Лаура Талғатқызы", group: "МВА-О26-МД",
+                companyRole: "ТОО «Торговый дом «Бирюса»» • Оператор",
+                scheduleNote: "Поток 19.12 (перенос на неделю)",
+                project: {
+                    sector: "Дистрибуция бытовой техники • Омниканальные продажи",
+                    name: "Прямая розница vs продажи через маркетплейсы со скидками",
+                    p: 135000, q: 350, fc: 12000000, avc: 78000,
+                    marketType: "monopolistic", tax: "0.20", gov: "none", sub: 0, ceiling: 0
+                },
+                taskText: "Рынок бытовой техники работает в условиях жёсткой олигополии и высокой ценовой эластичности |Ed| из-за сравнения цен на маркетплейсах. Оцените дилемму: собственные продажи vs работа через маркетплейсы с комиссией и ростом закупочных/логистических издержек (S1 = +15%). По пересечению MR = MC найдите цену Pd и определите по графику TR = TC порог безубыточности BEP."
+            },
+            {
+                id: 11, name: "Лозовецкая Юлия Николаевна", group: "МВА-В26-МД",
+                companyRole: "ТОО «Exsolcom» • Руководитель проектов",
+                scheduleNote: "Поток 19.12 (перенос на неделю)",
+                project: {
+                    sector: "Телеком и системная интеграция • Проектный офис",
+                    name: "Штатная инженерная команда (FC) vs субподрядчики (VC)",
+                    p: 260000, q: 75, fc: 6800000, avc: 95000,
+                    marketType: "monopolistic", tax: "0.20", gov: "none", sub: 0, ceiling: 0
+                },
+                taskText: "В проектном управлении телеком- и IT-интеграции ключевой риск — рост стоимости оборудования и субподрядчиков (S1 = +20%) при фиксированных постоянных расходах штата FC. Найдите по пересечению MR = MC оптимальную цену контракта Pd, рассчитайте запас прочности MoS >= 14% и покажите влияние процентных платежей (EBIT → EBT) на чистую прибыль EAT."
+            },
+            {
+                id: 12, name: "Боранбаева Зарема Джанибековна", group: "МВА-В26-МД",
+                companyRole: "ТОО «MonAmie.kz» • Руководитель digital-направления маркетинга",
+                scheduleNote: "Поток 19.12 (перенос на неделю)",
+                project: {
+                    sector: "E-commerce и бьюти-ритейл • Digital-маркетинг",
+                    name: "Собственная e-commerce платформа vs трафик маркетплейсов",
+                    p: 24000, q: 2200, fc: 14500000, avc: 9500,
+                    marketType: "monopolistic", tax: "0.20", gov: "none", sub: 0, ceiling: 0
+                },
+                taskText: "Digital-ритейл парфюмерии и косметики функционирует в монополистической конкуренции, где развитие собственной платформы сдвигает спрос (D1 = +20%) и удерживает лояльную аудиторию от ухода на маркетплейсы. Учтите рост стоимости привлечения трафика (S1 = +15%), найдите оптимум по пересечению MR = MC и обеспечьте MoS >= 16%."
+            },
+            {
+                id: 13, name: "Керешова Эльнура Куатбековна", group: "МВА-В26-МД",
+                companyRole: "АО «Фонд развития предпринимательства „Даму“» • Главный менеджер",
+                scheduleNote: "Поток 19.12 (перенос на неделю)",
+                project: {
+                    sector: "Институты развития МСБ • Субсидирование проектов",
+                    name: "Распределение субсидий для приоритетного проекта МСБ",
+                    p: 15000, q: 2800, fc: 13500000, avc: 5800,
+                    marketType: "monopolistic", tax: "0.05", gov: "subsidy", sub: 1800, ceiling: 0, ext: 1800
+                },
+                taskText: "Оцените отбор проекта МСБ для государственной поддержки: субсидирование тарифа/ставки (режим субсидирования s = 1 800 ₸/ед, льготный КПН 5%). Покажите, как субсидия сдвигает равновесие, проверьте точку безубыточности по пересечению TR = TC и сопоставьте коммерческую устойчивость заёмщика (EAT) с общественной выгодой (MC = MB и создание рабочих мест)."
+            },
+            {
+                id: 14, name: "Батухтина Наталья Борисовна", group: "МВА-В26-МД",
+                companyRole: "ТОО «Smile Clinic» • Директор",
+                scheduleNote: "Поток 19.12 (перенос на неделю)",
+                project: {
+                    sector: "Частная стоматология и медицина • Клинический менеджмент",
+                    name: "Закуп цифрового 3D-сканера / томографа vs передача на аутсорс",
+                    p: 42000, q: 950, fc: 12500000, avc: 13500,
+                    marketType: "monopolistic", tax: "0.05", gov: "none", sub: 0, ceiling: 0
+                },
+                taskText: "Частная стоматологическая клиника работает в модели монополистической конкуренции с высокой ролью репутации, асимметрии информации и риска индуцированного спроса. Оцените закуп высокотехнологичного оборудования (рост FC при росте цен на импортные расходники S1 = +20%, льготный КПН 5%). Найдите цену приёма/процедуры Pd по пересечению MR = MC и удержите MoS >= 15%."
+            },
+            {
+                id: 15, name: "Денисов Алексей Владимирович", group: "МВА-В26-МД",
+                companyRole: "ТОО «Евразийская Группа» • Менеджер по ремонту металлургического оборудования",
+                scheduleNote: "Поток 19.12 (перенос на неделю)",
+                project: {
+                    sector: "Металлургия и тяжёлая промышленность • ТОиР",
+                    name: "Собственный участок узлового ремонта (FC) vs аварийный аутсорс",
+                    p: 420000, q: 50, fc: 8500000, avc: 135000,
+                    marketType: "monopolistic", tax: "0.20", gov: "none", sub: 0, ceiling: 0
+                },
+                taskText: "Промышленный ремонт и техобслуживание в металлургии отличаются высокими постоянными издержками FC и высоким операционным рычагом DOL. Оцените организацию собственного ремонтного участка на фоне удорожания импортных запасных частей (S1 = +20%). Найдите по пересечению MR = MC расчётную цену сервиса Pd и оцените порог безубыточности по графику TR = TC."
+            },
+            {
+                id: 16, name: "Ахменкеева Надира Куанышевна", group: "МВА-О26-МД",
+                companyRole: "ИП • Руководитель",
+                scheduleNote: "Поток 19.12 (перенос на неделю)",
+                project: {
+                    sector: "Малый бизнес (ИП) • Потребительский рынок",
+                    name: "Оптимизация себестоимости в высококонкурентной нише",
+                    p: 6500, q: 1600, fc: 2600000, avc: 2800,
+                    marketType: "perfect", tax: "0.05", gov: "none", sub: 0, ceiling: 0
+                },
+                taskText: "Индивидуальный предприниматель работает в нише с низкими барьерами входа, близкой к модели совершенной конкуренции (ориентир P = MC), где фирма не диктует цену выше рынка. Смоделируйте снижение себестоимости (S2 = +20%) при росте локального спроса (D1 = +10%). Найдите конкурентное равновесие, оцените EAT и MoS и сделайте вывод: продолжать работу, временно работать с убытком или выходить с рынка. Положительная EAT не является заранее заданным условием."
+            },
+            {
+                id: 17, name: "Тулеев Бахыт Сейдазамович", group: "МВА-О26-МД",
+                companyRole: "Национальная академия наук РК при Президенте РК • Управляющий директор по стратегическому планированию",
+                scheduleNote: "Поток 19.12 (перенос на неделю)",
+                project: {
+                    sector: "Наука и стратегическое планирование • R&D-проекты",
+                    name: "Распределение госбюджета на коммерциализацию научной разработки",
+                    p: 90000, q: 300, fc: 14000000, avc: 32000,
+                    marketType: "monopolistic", tax: "0.05", gov: "subsidy", sub: 22000, ceiling: 0, ext: 22000
+                },
+                taskText: "Кейс стратегического планирования R&D: научный проект требует крупных первоначальных вложений (FC) и дополнительных затрат на внедрение (S1 = +20%), поэтому без господдержки коммерчески не окупается. Оцените распределение государственного финансирования (субсидия s = 22 000 ₸/ед), покажите положительные внешние эффекты для экономики и обоснуйте выбор через критерий MC = MB, а не только чистую прибыль EAT."
+            },
+            {
+                id: 18, name: "Жанабаева Лаура Мынбаевна", group: "МВА-О26-МД",
+                companyRole: "ТОО «Grain Flow Trading» • Директор по правовым и административным вопросам",
+                scheduleNote: "Поток 19.12 (перенос на неделю)",
+                project: {
+                    sector: "Агротрейдинг и экспорт зерна • Регуляторные риски",
+                    name: "Регулирование цен на зерновом рынке и экспортные ограничения",
+                    p: 110000, q: 450, fc: 14000000, avc: 52000,
+                    marketType: "monopolistic", tax: "0.20", gov: "ceiling", sub: 0, ceiling: 88000
+                },
+                taskText: "Зерновой трейдинг и экспортные поставки подвержены государственному тарифному регулированию и экспортным ограничениям. Включите режим «Потолок цен» на уровне 80% от базовой цены (P_max = 88 000 ₸/т), оцените на графике Маршалла возникший товарный дефицит на внутреннем рынке (Qd − Qs) и величину общественных потерь DWL > 0."
+            },
+            {
+                id: 19, name: "Жаныбаева Асель Нургельдиевна", group: "МВА-О26-МД",
+                companyRole: "Ликвидационная комиссия АО «Банк Астаны» • Начальник Управления отчётности",
+                scheduleNote: "Поток 19.12 (перенос на неделю)",
+                project: {
+                    sector: "Банковский сектор • Управление проблемными активами",
+                    name: "Реабилитация и взыскание актива vs быстрая ликвидация",
+                    p: 160000, q: 140, fc: 8400000, avc: 52000,
+                    marketType: "monopolistic", tax: "0.20", gov: "none", sub: 0, ceiling: 0
+                },
+                taskText: "Управленческая дилемма ликвидационной комиссии: продолжать администрирование и поэтапную реализацию актива (постоянные расходы FC на сопровождение) или фиксировать выход при сжатии рынка (D1 = −15%, пессимистичный сценарий). Подберите цену реализации Pd по пересечению MR = MC, проверьте точку безубыточности TR = TC и удержите положительный финансовый результат EAT > 0."
+            },
+            {
+                id: 20, name: "Нысанбеков Мақсат Мырзабекұлы", group: "МВА-О26-МД",
+                companyRole: "АО «Банк ЦентрКредит» (БЦК)",
+                scheduleNote: "Поток 19.12 (перенос на неделю)",
+                project: {
+                    sector: "Коммерческий банк • Цифровая трансформация операций",
+                    name: "Внедрение AI-ботов в контакт-центре vs содержание операционного отдела",
+                    p: 145000, q: 160, fc: 7800000, avc: 44000,
+                    marketType: "monopolistic", tax: "0.25", gov: "none", sub: 0, ceiling: 0
+                },
+                taskText: "Банк в олигопольном секторе решает задачу оптимизации операционного отдела: внедрять AI-ботов и автоматизацию (рост постоянных ИТ-затрат FC и удорожание облачной инфраструктуры S1 = +15%) или сохранять ручное обслуживание. В оптимистичном сценарии спроса найдите по пересечению MR = MC оптимальную цену продукта Pd и обеспечьте запас прочности MoS >= 15%."
+            },
+            {
+                id: 21, name: "Шабельский Александр Владимирович", group: "МВА-О26-МД",
+                companyRole: "Филиал «Консолидэйтед Контракторс Интернэшнл Компани С.А.Л.» • Инженер-проектировщик",
+                scheduleNote: "Поток 19.12 (перенос на неделю)",
+                project: {
+                    sector: "Крупное промышленное строительство • EPC-контракты",
+                    name: "Покупка собственного парка спецтехники (FC) vs аренда (VC)",
+                    p: 480000, q: 45, fc: 9200000, avc: 155000,
+                    marketType: "monopolistic", tax: "0.20", gov: "none", sub: 0, ceiling: 0
+                },
+                taskText: "В крупных EPC-проектах инженерно-строительный подрядчик выбирает между арендой тяжёлого оборудования (переменные затраты VC) и инвестициями в собственный парк (высокие FC и операционный рычаг DOL) на фоне удорожания строительных материалов (S1 = +20%). Найдите по пересечению MR = MC цену контракта Pd и удержите EAT > 0 при MoS >= 12%."
+            },
+            {
+                id: 22, name: "Потапова Наталья Сергеевна", group: "МВА-О26-МД",
+                companyRole: "ТОО «Флора Алма-Ата» • Директор по развитию бизнеса",
+                scheduleNote: "Поток 19.12 (перенос на неделю)",
+                project: {
+                    sector: "Цветочный ритейл и импорт • Развитие бизнеса",
+                    name: "Прямые контракты с плантациями Эквадора vs закупка у оптовиков",
+                    p: 18500, q: 1400, fc: 7400000, avc: 6800,
+                    marketType: "monopolistic", tax: "0.20", gov: "none", sub: 0, ceiling: 0
+                },
+                taskText: "Рынок флористики — классическая монополистическая конкуренция с пиковыми сезонными сдвигами спроса (D1 = +20%) и риском порчи товара. Оцените переход на прямые авиапоставки роз из Эквадора/Нидерландов (рост постоянных логистических затрат FC и валютного удорожания S1 = +15% против переплаты оптовым посредникам). Найдите цену Pd по пересечению MR = MC и обеспечьте MoS >= 15%."
+            },
+            {
+                id: 23, name: "Мансурова Мадина Есимхановна", group: "МВА-О26-МД",
+                companyRole: "КазНУ им. аль-Фараби • Декан механико-математического факультета",
+                scheduleNote: "Поток 19.12 (перенос на неделю)",
+                project: {
+                    sector: "Высшее образование и наука • Механико-математический факультет",
+                    name: "Вычислительная AI-платформа для расчётов vs найм приглашённого профессора",
+                    p: 85000, q: 320, fc: 9800000, avc: 26000,
+                    marketType: "monopolistic", tax: "0.05", gov: "none", sub: 0, ceiling: 0, ext: 12000
+                },
+                taskText: "Управленческая дилемма декана мехмата: нанять приглашённого профессора-звезду (высокие текущие затраты) или закупить специализированную вычислительную AI-платформу для математического моделирования (рост постоянных затрат FC при снижении удельных переменных затрат на обучение S2 = +25%) при льготном КПН 5%. Оцените оптимум по пересечению графиков, внешние эффекты для науки и баланс MC = MB."
+            },
+            {
+                id: 24, name: "Нурбекова Лаура Нурлыбековна", group: "МВА-О26-МД",
+                companyRole: "АО «Алатау Жарык Компаниясы» • Начальник отдела",
+                scheduleNote: "Поток 19.12 (перенос на неделю)",
+                project: {
+                    sector: "Электроэнергетика • Естественная монополия",
+                    name: "Тарифное регулирование (потолок тарифа) и инвестиции в сети",
+                    p: 25000, q: 2400, fc: 22000000, avc: 8500,
+                    marketType: "monopolistic", tax: "0.20", gov: "ceiling", sub: 0, ceiling: 20000
+                },
+                taskText: "Электроэнергетика и распределительные сети относятся к естественным монополиям с высочайшими барьерами входа (эффект масштаба) и государственным тарифным регулированием. Включите режим «Потолок цен» на уровне 80% от базового тарифа (P_max = 20 000 ₸), проанализируйте дефицит мощности (Qd − Qs), потери благосостояния общества DWL > 0 и принцип общественного баланса MC = MB."
+            },
+            {
+                id: 25, name: "Абдикаимова Айнур Смагуловна", group: "МВА-В25-ЗДР",
+                companyRole: "ГКП на ПХВ «Городская клиническая больница №4» УОЗ г. Алматы • Начальник отдела адм.-правовой и кадровой работы",
+                scheduleNote: "Поток 19.12 (перенос на неделю)",
+                project: {
+                    sector: "Государственное здравоохранение • Травматология и реабилитация (ОСМС)",
+                    name: "Найм ведущего хирурга-травматолога / закуп реабилитационного комплекса",
+                    p: 65000, q: 600, fc: 14500000, avc: 22000,
+                    marketType: "monopolistic", tax: "0.05", gov: "subsidy", sub: 12000, ceiling: 0, ext: 12000
+                },
+                taskText: "В государственном стационаре травматологического профиля (КПН 5%, финансирование/субсидирование тарифа через ОСМС/ГОБМП s = 12 000 ₸/случай) оцените привлечение высокооплачиваемого хирурга-травматолога или закуп нового реабилитационного комплекса. Обоснуйте решение через общественные выгоды и издержки (MC = MB), положительные экстерналии (снижение инвалидизации), контроль индуцированного спроса и удержание EAT > 0 при росте потока пациентов D1 = +15%."
+            },
+            {
+                id: 26, name: "Джеймс Бонд (Агент 007 • ТЕСТ)", group: "МВА-О26-МД (ТЕСТ)",
+                companyRole: "Спецпроекты МИ-6 • Сравнительный анализ операций (Личный выезд vs БПЛА)",
+                scheduleNote: "Тестовый профиль преподавателя (без блокировки)",
+                project: {
+                    sector: "Спецпроекты • Операционный выбор (FC vs VC)",
+                    name: "Дистанционный комплекс БПЛА (FC) vs личный выезд агента (VC)",
+                    p: 350000, q: 25, fc: 5000000, avc: 110000,
+                    marketType: "monopolistic", tax: "0.20", gov: "none", sub: 0, ceiling: 0
+                },
+                taskText: "ТЕСТОВЫЙ КЕЙС 007: Оцените выбор тактики проведения спецоперации — личный выезд оперативника на место (высокие переменные командировочные и полевые затраты VC) против запуска дистанционного беспилотного комплекса (высокие постоянные капитальные затраты FC, но снижение переменных затрат S2 = +25%). Найдите оптимум по пересечению MR = MC, проверьте точку безубыточности TR = TC и удержите MoS >= 15%."
+            }
+        ];
+
+        let currentStudent = null;
+        let activeCase = null;
+        let sessionToken = null;
+        let submissionInProgress = false;
+        let examStartTimeMs = null;
+        let examTimerId = null;
+        let fiveMinWarned = false;
+        let examSubmitted = false;
+        let isLockedOut = false;
+        let tabLeaves = 0;
+        let pasteAttempts = 0;
+        let fastBurstCount = 0;
+        let lastTypingTs = 0;
+        let lastTypingLen = 0;
+
+        function jsonpRequest(params, timeoutMs = 12000) {
+            return new Promise((resolve, reject) => {
+                const callback = `mbaJsonp_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+                const script = document.createElement('script');
+                const timer = setTimeout(() => cleanup(new Error('Сервер не ответил вовремя')), timeoutMs);
+                const cleanup = (err, data) => {
+                    clearTimeout(timer);
+                    try { delete window[callback]; } catch (_) { window[callback] = undefined; }
+                    script.remove();
+                    err ? reject(err) : resolve(data);
+                };
+                window[callback] = data => cleanup(null, data);
+                const query = new URLSearchParams({ ...params, callback });
+                script.onerror = () => cleanup(new Error('Ошибка соединения с сервером'));
+                script.src = `${SCRIPT_URL}?${query.toString()}`;
+                document.head.appendChild(script);
+            });
+        }
+
+        let globalCharts = {
+            waterfall: null, factors: null, bep: null,
+            surplus: null, marginalTop: null, marginalBottom: null, marketStructure: null
+        };
+
+        const chartOverlayPlugin = {
+            id: 'chartOverlayPlugin',
+            afterDraw(chart) {
+                const { ctx } = chart;
+                const xAxis = chart.scales.x;
+                const yAxis = chart.scales.y;
+
+                if (chart.config.options.plugins.dwlData) {
+                    const { pe, q, qe, v_eff, c, a, b, externalBenefit = 0 } = chart.config.options.plugins.dwlData;
+                    const P_D_at_q = a + externalBenefit - b * q;
+                    const P_MC_at_q = v_eff + 2 * c * q;
+
+                    const xQe = xAxis.getPixelForValue(qe);
+                    const yPe = yAxis.getPixelForValue(pe);
+                    const xQ = xAxis.getPixelForValue(q);
+                    const yPd = yAxis.getPixelForValue(P_D_at_q);
+                    const yPmc = yAxis.getPixelForValue(P_MC_at_q);
+
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.moveTo(xQe, yPe);
+                    ctx.lineTo(xQ, yPd);
+                    ctx.lineTo(xQ, yPmc);
+                    ctx.closePath();
+                    ctx.fillStyle = 'rgba(239, 68, 68, 0.42)';
+                    ctx.fill();
+                    ctx.strokeStyle = '#ef4444';
+                    ctx.lineWidth = 1.8;
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                const markerQ = chart.config.options.plugins.qMarker;
+                if (typeof markerQ === 'number' && markerQ > 0 && xAxis && yAxis) {
+                    const xPos = xAxis.getPixelForValue(markerQ);
+                    if (xPos >= xAxis.left && xPos <= xAxis.right) {
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.setLineDash([5, 4]);
+                        ctx.moveTo(xPos, yAxis.top);
+                        ctx.lineTo(xPos, yAxis.bottom);
+                        ctx.strokeStyle = '#f8fafc';
+                        ctx.lineWidth = 1.8;
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#f8fafc';
+                        ctx.font = 'bold 10px monospace';
+                        ctx.fillText(`Q_act=${Math.round(markerQ)}`, Math.min(xAxis.right - 68, xPos + 4), yAxis.top + 12);
+                        ctx.restore();
+                    }
+                }
+            }
+        };
+        Chart.register(chartOverlayPlugin);
+
+        function formatAstanaTime(ms) {
+            const d = new Date(Number(ms) + 5 * 60 * 60 * 1000);
+            const pad = n => String(n).padStart(2, '0');
+            return `${pad(d.getUTCDate())}.${pad(d.getUTCMonth() + 1)}.${d.getUTCFullYear()} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
+        }
+
+        function initStudentSelect() {
+            const select = document.getElementById('studentSelect');
+            select.innerHTML = `<option value="" disabled selected>-- Выберите свое ФИО из списка (25 слушателей + #26 ТЕСТ) --</option>`;
+            STUDENTS_DATA.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.id;
+                opt.textContent = `#${s.id} — ${s.name} (${s.group})`;
+                select.appendChild(opt);
+            });
+        }
+
+        function applyPersonalCase(proj) {
+            activeCase = proj;
+            document.getElementById('activeCaseSector').textContent = proj.sector;
+            document.getElementById('activeCaseTitle').textContent = proj.name;
+            document.getElementById('activeCaseParams').textContent =
+                `База: P0 = ${proj.p.toLocaleString('ru-RU')} ₸ | Q0 = ${proj.q} ед. | FC = ${proj.fc.toLocaleString('ru-RU')} ₸ | VC = ${proj.avc.toLocaleString('ru-RU')} ₸${proj.ext ? ` | Внешняя выгода = ${proj.ext.toLocaleString('ru-RU')} ₸/ед.` : ''}`;
+
+            document.getElementById('g_brand').value = proj.name;
+            document.getElementById('g_price0').value = proj.p;
+            document.getElementById('g_price').value = proj.p;
+            document.getElementById('g_q0').value = proj.q;
+            document.getElementById('g_fc').value = proj.fc;
+            document.getElementById('g_avc').value = proj.avc;
+            document.getElementById('g_marketType').value = proj.marketType || "monopolistic";
+            document.getElementById('g_tax_rate').value = proj.tax || "0.20";
+            document.getElementById('g_govReg').value = proj.gov || "none";
+            document.getElementById('g_subsidy_val').value = proj.sub || 0;
+            document.getElementById('g_ceiling_val').value = proj.ceiling || 0;
+
+            updateAll();
+        }
+
+        async function confirmStudentStart() {
+            const sel = document.getElementById('studentSelect');
+            const alertBox = document.getElementById('gateAlertBox');
+            const startBtn = document.getElementById('startExamBtn');
+            const id = sel.value === "" ? -1 : Number(sel.value);
+            const found = STUDENTS_DATA.find(s => s.id === id);
+
+            if (!found || id < 1) {
+                alertBox.innerHTML = `<span class="text-red-400 font-bold">⚠ Выберите свое ФИО из списка.</span>`;
+                return;
+            }
+
+            startBtn.disabled = true;
+            startBtn.classList.add('opacity-60');
+            alertBox.innerHTML = `<span class="text-sky-400">Запуск защищённой сессии…</span>`;
+            let auth;
+            try {
+                auth = await jsonpRequest({ action: 'validate', studentId: id });
+            } catch (err) {
+                alertBox.innerHTML = `<span class="text-red-400 font-bold">⚠ ${err.message}</span>`;
+                startBtn.disabled = false;
+                startBtn.classList.remove('opacity-60');
+                return;
+            }
+            if (!auth || auth.status !== 'ok') {
+                alertBox.innerHTML = `<span class="text-red-400 font-bold">⚠ ${(auth && auth.message) || 'Не удалось открыть сессию.'}</span>`;
+                startBtn.disabled = false;
+                startBtn.classList.remove('opacity-60');
+                return;
+            }
+
+            currentStudent = found;
+            sessionToken = auth.token;
+            examStartTimeMs = Number(auth.startMs);
+            fiveMinWarned = false;
+            examSubmitted = false;
+            isLockedOut = false;
+            tabLeaves = 0;
+            pasteAttempts = 0;
+            fastBurstCount = 0;
+            document.getElementById('tabLeavesCount').textContent = "0";
+
+            document.getElementById('studentGateCard').classList.add('hidden');
+            document.getElementById('examWorkspace').classList.remove('hidden');
+
+            document.getElementById('headerGroupBadge').textContent = `${found.group} • 80 мин`;
+            document.getElementById('headerStudentInfo').textContent = `#${found.id} ${found.name} • Старт: ${formatAstanaTime(examStartTimeMs)} (Астана)`;
+            document.getElementById('activeStudentTitle').textContent = `#${found.id} — ${found.name}`;
+            document.getElementById('activeStudentGroup').textContent = `Группа: ${found.group}`;
+            document.getElementById('activeStudentRole').textContent = found.companyRole;
+            document.getElementById('scheduleBadge').textContent = found.scheduleNote;
+            document.getElementById('personalTaskText').textContent = found.taskText;
+
+            applyPersonalCase(found.project);
+            restoreDraft();
+            startTimer80();
+        }
+
+        function resetAllInputsOnSecondViolation() {
+            ['p_block1', 'p_block2', 'p_block3', 'p_block4', 'p_block5', 'costStructureExplanation',
+             'ans_price','ans_q','ans_tr','ans_eat','ans_bep','ans_mos','ans_dol','ans_dwl','ans_social_q',
+             'lbl_shock_d1_input', 'lbl_shock_d2_input', 'lbl_shock_s1_input', 'lbl_shock_s2_input'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = "";
+            });
+            ['f_d1', 'f_d2', 'f_s1', 'f_s2'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = 0;
+            });
+            document.getElementById('g_ed').value = 1.2;
+            document.getElementById('g_scenario').value = 'real';
+            if (activeCase) {
+                applyPersonalCase(activeCase);
+            }
+            checkCostWordCount();
+            validatePassport();
+            persistDraft();
+        }
+
+        function draftKey() { return currentStudent ? `mba_exam_draft_${currentStudent.id}` : null; }
+        function persistDraft() {
+            const key = draftKey(); if (!key || examSubmitted) return;
+            const ids = ['g_price','g_ed','g_scenario','g_govReg','f_d1','f_d2','f_s1','f_s2',
+                'p_block1','p_block2','p_block3','p_block4','p_block5','costStructureExplanation',
+                'ans_price','ans_q','ans_tr','ans_eat','ans_bep','ans_mos','ans_dol','ans_dwl','ans_social_q'];
+            const values = {}; ids.forEach(id => { const el = document.getElementById(id); if (el) values[id] = el.value; });
+            localStorage.setItem(key, JSON.stringify({ token: sessionToken, tabLeaves, values, savedAt: Date.now() }));
+        }
+        function restoreDraft() {
+            const key = draftKey(); if (!key) return;
+            try {
+                const draft = JSON.parse(localStorage.getItem(key) || 'null');
+                if (!draft || draft.token !== sessionToken) return;
+                Object.entries(draft.values || {}).forEach(([id, value]) => { const el = document.getElementById(id); if (el && !el.readOnly && !el.disabled) el.value = value; });
+                tabLeaves = Number(draft.tabLeaves || 0);
+                document.getElementById('tabLeavesCount').textContent = tabLeaves;
+                updateAll(); checkCostWordCount(); validatePassport();
+            } catch (_) { /* повреждённый черновик просто игнорируется */ }
+        }
+
+        function startTimer80() {
+            if (examTimerId) {
+                clearInterval(examTimerId);
+                examTimerId = null;
+            }
+            const display = document.getElementById('examTimerDisplay');
+
+            const tick = () => {
+                if (examSubmitted) {
+                    display.textContent = isLockedOut ? "БЛОКИРОВКА" : "ОТПРАВЛЕНО";
+                    display.className = isLockedOut ? "text-sm font-black text-red-400" : "text-sm font-black text-emerald-400";
+                    clearInterval(examTimerId);
+                    examTimerId = null;
+                    return;
+                }
+                if (!examStartTimeMs) return;
+
+                const rem = Math.max(0, EXAM_DURATION_MS - (Date.now() - examStartTimeMs));
+                const mins = Math.floor(rem / 60000);
+                const secs = Math.floor((rem % 60000) / 1000);
+                display.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+                if (rem <= 5 * 60 * 1000 && rem > 0) {
+                    display.className = "text-sm font-black text-red-400 animate-pulse";
+                    if (!fiveMinWarned) {
+                        fiveMinWarned = true;
+                        document.getElementById('fiveMinBanner').classList.remove('hidden');
+                    }
+                }
+
+                if (rem === 0 && !examSubmitted) {
+                    submitExamToGoogleSheets(true);
+                }
+            };
+
+            tick();
+            examTimerId = setInterval(tick, 1000);
+        }
+
+        function bindAntiCheat() {
+            const textIds = ['p_block1', 'p_block2', 'p_block3', 'p_block4', 'p_block5', 'costStructureExplanation'];
+            textIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.addEventListener('paste', (e) => { e.preventDefault(); pasteAttempts++; });
+                el.addEventListener('copy', (e) => e.preventDefault());
+                el.addEventListener('cut', (e) => e.preventDefault());
+                el.addEventListener('drop', (e) => { e.preventDefault(); pasteAttempts++; });
+                el.addEventListener('contextmenu', (e) => e.preventDefault());
+            });
+
+            let lastLeaveTs = 0;
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) return;
+                if (!currentStudent || examSubmitted || isLockedOut) return;
+                if (Date.now() - lastLeaveTs < 1500) return;
+                lastLeaveTs = Date.now();
+
+                tabLeaves++;
+                const badgeEl = document.getElementById('tabLeavesCount');
+                if (badgeEl) badgeEl.textContent = tabLeaves;
+                persistDraft();
+
+                if (currentStudent.id === 26) {
+                    alert(`[ТЕСТ 007] Зафиксирован выход со вкладки №${tabLeaves}. Для слушателей: 1 — предупреждение, 2 — очистка данных, 3 — штраф −20 б., 4 — блокировка.`);
+                    return;
+                }
+
+                if (tabLeaves === 1) {
+                    alert("ПРЕДУПРЕЖДЕНИЕ №1 из 4:\nВыход со вкладки экзамена зафиксирован! При 2-м выходе все введённые вами данные будут ОЧИЩЕНЫ, при 3-м — сняты 20 баллов, при 4-м — полная БЛОКИРОВКА.");
+                } else if (tabLeaves === 2) {
+                    resetAllInputsOnSecondViolation();
+                    alert("ПРЕДУПРЕЖДЕНИЕ №2 из 4:\nПовторный выход со вкладки! Все ваши текстовые поля и настройки графиков ОЧИЩЕНЫ. Следующий выход снимет 20 баллов, 4-й выход заблокирует экзамен.");
+                } else if (tabLeaves === 3) {
+                    alert("ПРЕДУПРЕЖДЕНИЕ №3 из 4:\nЗафиксирован 3-й выход со вкладки! С вашей итоговой оценки автоматически снимается ШТРАФ −20 БАЛЛОВ. Следующий выход приведёт к полной блокировке.");
+                } else if (tabLeaves >= 4) {
+                    isLockedOut = true;
+                    document.getElementById('lockoutOverlay').classList.remove('hidden');
+                    document.getElementById('lockoutSubmitInfo').textContent = "Отправка зафиксированных данных в ведомость...";
+                    submitExamToGoogleSheets(true);
+                }
+            });
+        }
+
+        function trackTyping(elId) {
+            const el = document.getElementById(elId);
+            if (!el) return;
+            const now = Date.now();
+            const len = el.value.length;
+            if (lastTypingTs > 0 && len > lastTypingLen) {
+                const dt = now - lastTypingTs;
+                const dChars = len - lastTypingLen;
+                if (dChars > 8 || (dt > 20 && dt < 65 && dChars >= 1)) {
+                    fastBurstCount++;
+                }
+            }
+            lastTypingTs = now;
+            lastTypingLen = len;
+        }
+
+        function switchTab(id) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if (!btn.classList.contains('bg-emerald-600')) {
+                    btn.classList.remove('active', 'bg-slate-900', 'text-slate-200', 'border-slate-700');
+                    btn.classList.add('bg-slate-950', 'text-slate-500', 'border-slate-800');
+                }
+            });
+            document.getElementById(id).classList.add('active');
+            const activeBtn = document.querySelector(`[data-target="${id}"]`);
+            if (activeBtn && !activeBtn.classList.contains('bg-emerald-600')) {
+                activeBtn.classList.add('active', 'bg-slate-900', 'text-slate-200', 'border-slate-700');
+                activeBtn.classList.remove('bg-slate-950', 'text-slate-500');
+            }
+            updateAll();
+        }
+
+        function safeDestroyChart(key) {
+            if (globalCharts[key]) { globalCharts[key].destroy(); globalCharts[key] = null; }
+        }
+
+        const formatCurrency = val => new Intl.NumberFormat('ru-RU').format(Math.round(val)) + ' ₸';
+
+        function checkCostWordCount() {
+            const text = document.getElementById('costStructureExplanation').value.trim();
+            const words = text ? text.split(/\s+/).filter(w => w.length > 0) : [];
+            const count = words.length;
+            document.getElementById('cost_word_counter').innerText = count;
+            const statusEl = document.getElementById('cost_status');
+            if (count >= 60 && count <= 130) {
+                statusEl.innerText = "✓ Объём соответствует норме";
+                statusEl.className = "text-[10px] text-emerald-400 block font-bold";
+            } else {
+                statusEl.innerText = "Требуется от 60 до 130 слов";
+                statusEl.className = "text-[10px] text-red-400 block font-bold";
+            }
+            validatePassport();
+        }
+
+        function validatePassport() {
+            const getW = id => document.getElementById(id).value.trim().split(/\s+/).filter(w => w.length > 0).length;
+
+            const b1 = getW('p_block1');
+            const b2 = getW('p_block2');
+            const b3 = getW('p_block3');
+            const b4 = getW('p_block4');
+            const b5 = getW('p_block5');
+            const costWords = getW('costStructureExplanation');
+
+            document.getElementById('w_b1').innerText = b1 + " сл";
+            document.getElementById('w_b2').innerText = b2 + " сл";
+            document.getElementById('w_b3').innerText = b3 + " сл";
+            document.getElementById('w_b4').innerText = b4 + " сл";
+            document.getElementById('w_b5').innerText = b5 + " сл";
+
+            const totalWords = b1 + b2 + b3 + b4 + b5 + costWords;
+            document.getElementById('passport_words').innerText = totalWords;
+
+            const textIsValid = (totalWords >= 210 && totalWords <= 420) &&
+                                (b1 >= 30 && b1 <= 60) &&
+                                (b2 >= 30 && b2 <= 60) &&
+                                (b3 >= 30 && b3 <= 60) &&
+                                (b4 >= 30 && b4 <= 60) &&
+                                (b5 >= 25 && b5 <= 50) &&
+                                (costWords >= 60 && costWords <= 130);
+
+            const inputsAreValid = (parseFloat(document.getElementById('g_price').value) > 0) &&
+                                   (parseFloat(document.getElementById('g_fc').value) >= 0) &&
+                                   (parseFloat(document.getElementById('g_avc').value) >= 1);
+            const numericAnswersValid = ['ans_price','ans_q','ans_tr','ans_eat','ans_bep','ans_mos','ans_dol','ans_dwl','ans_social_q']
+                .every(id => document.getElementById(id).value !== '' && Number.isFinite(Number(document.getElementById(id).value)));
+
+            const submitBtn = document.getElementById('submitBtn');
+            const isFullValid = currentStudent && activeCase && textIsValid && inputsAreValid && numericAnswersValid && !examSubmitted && !isLockedOut && !submissionInProgress;
+
+            submitBtn.disabled = !isFullValid;
+            if (isFullValid) {
+                submitBtn.classList.remove('bg-slate-800', 'opacity-50', 'cursor-not-allowed');
+                submitBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-500', 'cursor-pointer');
+            } else {
+                submitBtn.classList.add('bg-slate-800', 'opacity-50', 'cursor-not-allowed');
+                submitBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+            }
+        }
+
+        function updateAll() {
+            const base_p0 = activeCase ? activeCase.p : 8500;
+            const base_q0 = activeCase ? activeCase.q : 1200;
+            const p_user = parseFloat(document.getElementById('g_price').value) || base_p0;
+
+            const diff_pct = ((p_user - base_p0) / base_p0) * 100;
+            const diff_el = document.getElementById('price_diff_label');
+            diff_el.innerText = (diff_pct > 0 ? '+' : '') + diff_pct.toFixed(1) + '%';
+            diff_el.className = diff_pct === 0 ? "font-mono font-bold text-emerald-400" : (diff_pct > 0 ? "font-mono font-bold text-indigo-400" : "font-mono font-bold text-amber-400");
+
+            const fc = parseFloat(document.getElementById('g_fc').value) || 0;
+            const v_param = Math.max(1, parseFloat(document.getElementById('g_avc').value) || 1);
+            const ed = parseFloat(document.getElementById('g_ed').value) || 1.2;
+            document.getElementById('ed_label').innerText = ed;
+
+            const d1 = parseInt(document.getElementById('f_d1').value) || 0;
+            const d2 = parseInt(document.getElementById('f_d2').value) || 0;
+            const s1 = parseInt(document.getElementById('f_s1').value) || 0;
+            const s2 = parseInt(document.getElementById('f_s2').value) || 0;
+
+            document.getElementById('val_s_d1').innerText = (d1 > 0 ? '+' : '') + d1 + '%';
+            document.getElementById('val_s_d2').innerText = (d2 > 0 ? '+' : '') + d2 + '%';
+            document.getElementById('val_s_s1').innerText = (s1 > 0 ? '+' : '') + s1 + '%';
+            document.getElementById('val_s_s2').innerText = (s2 > 0 ? '+' : '') + s2 + '%';
+
+            const v_eff = v_param * (1 + (s1 - s2) / 100);
+            const c = (base_q0 > 0) ? (v_eff * 0.1 / base_q0) : 0.00001;
+
+            // Для P=a-bQ точечная |Ed|=bQ/P: рост |Ed| делает спрос более пологим в P(Q)-координатах.
+            const b = (base_q0 > 0) ? (ed * base_p0 / base_q0) : 1;
+            const a_base = base_p0 + b * base_q0;
+
+            let demandShift = (d1 + d2) / 100;
+            const scenario = document.getElementById('g_scenario').value;
+            if (scenario === 'opt') demandShift += 0.20;
+            else if (scenario === 'pess') demandShift -= 0.25;
+
+            const a = a_base + b * base_q0 * demandShift;
+
+            const govReg = document.getElementById('g_govReg').value;
+            let sub_val = 0;
+            let ceiling_val = 0;
+
+            if (govReg === 'subsidy') {
+                document.getElementById('subsidy_block').classList.remove('hidden');
+                document.getElementById('ceiling_block').classList.add('hidden');
+                sub_val = parseFloat(document.getElementById('g_subsidy_val').value) || 0;
+            } else if (govReg === 'ceiling') {
+                document.getElementById('subsidy_block').classList.add('hidden');
+                document.getElementById('ceiling_block').classList.remove('hidden');
+                ceiling_val = parseFloat(document.getElementById('g_ceiling_val').value) || p_user;
+            } else {
+                document.getElementById('subsidy_block').classList.add('hidden');
+                document.getElementById('ceiling_block').classList.add('hidden');
+            }
+
+            let p_buyer = p_user;
+            if (govReg === 'ceiling' && ceiling_val > 0) {
+                p_buyer = Math.min(p_user, ceiling_val);
+            }
+            const p_seller = p_buyer + sub_val;
+
+            const q_demand = Math.max(0, (a - p_buyer) / b);
+            const q_supply = Math.max(0, (p_seller - v_eff) / (2 * c));
+
+            let q_act = Math.max(0, q_demand);
+            if (govReg === 'ceiling' && ceiling_val < p_user) {
+                q_act = Math.max(0, Math.min(q_demand, q_supply));
+            }
+
+            document.getElementById('pnl_q_act').innerText = Math.round(q_act) + " ед/год";
+
+            const tr_sales = p_buyer * q_act;
+            const total_subsidy = sub_val * q_act;
+            const tvc = v_eff * q_act + c * Math.pow(q_act, 2);
+            const cm_total = (tr_sales + total_subsidy) - tvc;
+            const ebitda = cm_total - fc;
+
+            const dep = parseFloat(document.getElementById('g_depreciation').value) || 0;
+            const interest = parseFloat(document.getElementById('g_interest').value) || 0;
+            const tax_input = parseFloat(document.getElementById('g_tax_rate').value);
+            const tax_rate = Number.isFinite(tax_input) ? tax_input : 0.20;
+
+            const ebit = ebitda - dep;
+            const ebt = ebit - interest;
+            const tax = ebt > 0 ? ebt * tax_rate : 0;
+            const eat = ebt - tax;
+
+            document.getElementById('pnl_tr').innerText = formatCurrency(tr_sales);
+            document.getElementById('pnl_sub').innerText = formatCurrency(total_subsidy);
+            document.getElementById('pnl_tvc').innerText = formatCurrency(tvc);
+            document.getElementById('pnl_cm').innerText = formatCurrency(cm_total);
+            document.getElementById('pnl_fc').innerText = formatCurrency(fc);
+            document.getElementById('pnl_ebitda').innerText = formatCurrency(ebitda);
+            document.getElementById('pnl_dep').innerText = formatCurrency(dep);
+            document.getElementById('pnl_ebit').innerText = formatCurrency(ebit);
+            document.getElementById('pnl_int').innerText = formatCurrency(interest);
+            document.getElementById('pnl_ebt').innerText = formatCurrency(ebt);
+            document.getElementById('pnl_tax').innerText = formatCurrency(tax);
+            document.getElementById('pnl_eat').innerText = formatCurrency(eat);
+
+            function solveQuadraticBEP(P_eff, v_val, c_val, FC_tot) {
+                if (FC_tot === 0) return 0;
+                if (c_val < 0.0001) {
+                    const mcu_lin = P_eff - v_val;
+                    return mcu_lin > 0 ? Math.ceil(FC_tot / mcu_lin) : "Недостижима";
+                }
+                const A_coef = c_val;
+                const B_coef = -(P_eff - v_val);
+                const C_coef = FC_tot;
+                const Disc = B_coef * B_coef - 4 * A_coef * C_coef;
+                if (Disc < 0) return "Недостижима";
+                const Q1 = (-B_coef - Math.sqrt(Disc)) / (2 * A_coef);
+                return Q1 > 0 ? Math.ceil(Q1) : "Недостижима";
+            }
+
+            const buh_bep_q = solveQuadraticBEP(p_seller, v_eff, c, fc + dep);
+            const mcu_at_q = p_seller - (v_eff + c * q_act);
+
+            const mos_el = document.getElementById('cvp_mos');
+            if (q_act === 0) {
+                mos_el.innerText = "N/A (Выпуск = 0)";
+                mos_el.className = "text-sm font-mono font-bold text-slate-400";
+            } else {
+                const mos_val = (typeof buh_bep_q === 'number') ? (((q_act - buh_bep_q) / q_act) * 100) : -100;
+                if (mos_val < 0) {
+                    mos_el.innerText = `Дефицит: ${mos_val.toFixed(1)}%`;
+                    mos_el.className = "text-sm font-mono font-bold text-red-400";
+                } else {
+                    mos_el.innerText = `${mos_val.toFixed(1)}%`;
+                    mos_el.className = "text-sm font-mono font-bold text-amber-400";
+                }
+            }
+
+            const exact_dol = ebit > 0 ? (cm_total / ebit).toFixed(2) : 'N/A';
+
+            document.getElementById('cvp_mcu').innerText = formatCurrency(mcu_at_q);
+            document.getElementById('cvp_dol').innerText = exact_dol;
+
+            const qe = Math.max(0, (b + 2 * c > 0) ? (a - v_eff) / (b + 2 * c) : q_act);
+            const pe = a - b * qe;
+            const externalBenefit = activeCase ? Number(activeCase.ext || 0) : 0;
+            const q_social = Math.max(0, (a + externalBenefit - v_eff) / (b + 2 * c));
+            const socialRow = document.getElementById('social_q_row');
+            if (externalBenefit > 0) {
+                socialRow.classList.remove('hidden');
+                document.getElementById('sur_qsocial').innerText = Math.round(q_social) + ' ед';
+            } else {
+                socialRow.classList.add('hidden');
+            }
+
+            const cs = Math.max(0, (a - p_buyer) * q_act - 0.5 * b * Math.pow(q_act, 2));
+            const ps = (p_seller - v_eff) * q_act - c * Math.pow(q_act, 2);
+            const g_cost = sub_val * q_act;
+            const welfareQ = externalBenefit > 0 ? q_social : qe;
+            const dwl = 0.5 * Math.abs(welfareQ - q_act) * Math.abs((a + externalBenefit - b * q_act) - (v_eff + 2 * c * q_act));
+
+            if (govReg === 'ceiling' && ceiling_val < pe) {
+                const deficit = Math.max(0, q_demand - q_supply);
+                document.getElementById('deficit_row').classList.remove('hidden');
+                document.getElementById('sur_deficit').innerText = Math.round(deficit) + " ед";
+            } else {
+                document.getElementById('deficit_row').classList.add('hidden');
+            }
+
+            document.getElementById('sur_cs').innerText = formatCurrency(cs);
+            document.getElementById('sur_ps').innerText = formatCurrency(ps);
+            document.getElementById('sur_g').innerText = formatCurrency(g_cost);
+            document.getElementById('sur_dwl').innerText = formatCurrency(dwl);
+
+            const mType = document.getElementById('g_marketType').value;
+            document.getElementById('m_cur_p').innerText = formatCurrency(p_buyer);
+            document.getElementById('m_cur_q').innerText = Math.round(q_act) + " ед.";
+            document.getElementById('m_cur_ebitda').innerText = formatCurrency(ebitda);
+
+            const optLabel = document.getElementById('optimum_type_label');
+            if (govReg === 'ceiling' && ceiling_val > 0) {
+                optLabel.innerText = "Действует потолок цен (P_max): проверьте ограничение на графиках";
+                optLabel.className = "p-2.5 bg-red-950/40 rounded border border-red-800 text-[11px] text-red-300 font-bold";
+            } else {
+                optLabel.innerText = mType === 'perfect'
+                    ? "Режим: ориентир совершенной конкуренции (P = MC)"
+                    : "Режим: рыночная власть / олигополия (MR = MC)";
+                optLabel.className = "p-2.5 bg-slate-950/60 rounded border border-slate-800 text-[11px] text-slate-300";
+            }
+
+            renderWaterfallChart(tr_sales, total_subsidy, tvc, fc, dep, interest, tax, eat);
+            renderBEPChart(p_seller, q_act, fc + dep, v_eff, c, typeof buh_bep_q === 'number' ? buh_bep_q : 0);
+            renderFactorsChart(a, b, v_eff, c, q_act);
+            const welfarePrice = externalBenefit > 0 ? a + externalBenefit - b * q_social : pe;
+            renderSurplusChart(a, b, v_eff, c, p_buyer, q_act, welfarePrice, welfareQ, externalBenefit, q_social);
+            renderMarginalDualCharts(a, b, v_eff, c, fc + dep, q_act, sub_val, mType, govReg, ceiling_val);
+            renderCostStructureCompleteChart(p_seller, q_act, fc + dep, v_eff, c, Math.round(Math.sqrt((fc + dep) / c)));
+
+            validatePassport();
+        }
+
+        function renderWaterfallChart(tr, sub, tvc, fc, dep, interest, tax, eat) {
+            safeDestroyChart('waterfall');
+            const ctx = document.getElementById('chartWaterfall').getContext('2d');
+            const dataArr = [
+                [0, tr],
+                [tr, tr + sub],
+                [tr + sub - tvc, tr + sub],
+                [tr + sub - tvc - fc, tr + sub - tvc],
+                [tr + sub - tvc - fc - dep, tr + sub - tvc - fc],
+                [tr + sub - tvc - fc - dep - interest, tr + sub - tvc - fc - dep],
+                [tr + sub - tvc - fc - dep - interest - tax, tr + sub - tvc - fc - dep - interest],
+                [0, eat]
+            ];
+            globalCharts.waterfall = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Выручка', 'Субсидии', 'TVC', 'FC', 'Амортизация', 'Проценты', 'КПН', 'EAT (Чистая)'],
+                    datasets: [{
+                        data: dataArr,
+                        backgroundColor: ['#3b82f6', '#f59e0b', '#ef4444', '#ef4444', '#64748b', '#64748b', '#ef4444', eat >= 0 ? '#10b981' : '#ef4444']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+        }
+
+        function renderBEPChart(p_eff, q, fc_tot, v_eff, c, bep_q) {
+            safeDestroyChart('bep');
+            const ctx = document.getElementById('chartBEP').getContext('2d');
+            const max_q = Math.max(q, bep_q) * 1.5 || 100;
+            const pts = 24, trData = [], tcData = [];
+            for (let i = 0; i <= pts; i++) {
+                const curQ = (max_q / pts) * i;
+                trData.push({ x: curQ, y: p_eff * curQ });
+                tcData.push({ x: curQ, y: fc_tot + v_eff * curQ + c * Math.pow(curQ, 2) });
+            }
+            globalCharts.bep = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    datasets: [
+                        { label: 'Выручка TR', data: trData, borderColor: '#3b82f6', borderWidth: 2.5, pointRadius: 0 },
+                        { label: 'Издержки TC', data: tcData, borderColor: '#ef4444', borderWidth: 2.5, pointRadius: 0 }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { qMarker: q },
+                    scales: { x: { type: 'linear', title: { display: true, text: 'Выпуск Q (ед.)', color: '#94a3b8' } } }
+                }
+            });
+        }
+
+        function renderFactorsChart(a, b, v_eff, c, q) {
+            safeDestroyChart('factors');
+            const ctx = document.getElementById('chartFactors').getContext('2d');
+            const max_q = Math.max(q * 1.8, (a / b) * 0.9) || 100;
+            const pts = 24, d1_data = [], s1_data = [];
+            for (let i = 0; i <= pts; i++) {
+                const curQ = (max_q / pts) * i;
+                d1_data.push({ x: curQ, y: Math.max(0, a - b * curQ) });
+                s1_data.push({ x: curQ, y: v_eff + 2 * c * curQ });
+            }
+            globalCharts.factors = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    datasets: [
+                        { label: 'Спрос D(Q)', data: d1_data, borderColor: '#3b82f6', borderWidth: 2.5, pointRadius: 0 },
+                        { label: 'Предложение S(Q)', data: s1_data, borderColor: '#f59e0b', borderWidth: 2.5, pointRadius: 0 }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { qMarker: q },
+                    scales: { x: { type: 'linear', title: { display: true, text: 'Выпуск Q (ед.)', color: '#94a3b8' } } }
+                }
+            });
+        }
+
+        function renderSurplusChart(a, b, v_eff, c, p, q, pe, qe, externalBenefit = 0, qSocial = 0) {
+            safeDestroyChart('surplus');
+            const ctx = document.getElementById('chartSurplus').getContext('2d');
+            const max_q = Math.max(q, qe) * 1.5 || 100;
+            const pts = 24, dData = [], sData = [], mbData = [];
+            for (let i = 0; i <= pts; i++) {
+                const curQ = (max_q / pts) * i;
+                dData.push({ x: curQ, y: Math.max(0, a - b * curQ) });
+                sData.push({ x: curQ, y: v_eff + 2 * c * curQ });
+                if (externalBenefit > 0) mbData.push({ x: curQ, y: Math.max(0, a + externalBenefit - b * curQ) });
+            }
+            const datasets = [
+                { label: 'Спрос D(Q)', data: dData, borderColor: '#3b82f6', borderWidth: 2.5, pointRadius: 0 },
+                { label: 'Предложение / MC(Q)', data: sData, borderColor: '#f59e0b', borderWidth: 2.5, pointRadius: 0 },
+                { label: `Цена Pd = ${formatCurrency(p)}`, data: [{ x: 0, y: p }, { x: max_q, y: p }], borderColor: '#10b981', borderDash: [4, 4], borderWidth: 2, pointRadius: 0 }
+            ];
+            if (externalBenefit > 0) datasets.splice(1, 0, { label: 'Социальная MB(Q)', data: mbData, borderColor: '#a855f7', borderDash: [6, 3], borderWidth: 2.2, pointRadius: 0 });
+            globalCharts.surplus = new Chart(ctx, {
+                type: 'line',
+                data: { datasets },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { dwlData: { p, pe, q, qe, v_eff, c, a, b, externalBenefit }, qMarker: q },
+                    scales: { x: { type: 'linear', title: { display: true, text: 'Выпуск Q (ед.)', color: '#94a3b8' } } }
+                }
+            });
+        }
+
+        function renderMarginalDualCharts(a, b, v_eff, c, fc, q_act, sub_val, marketType, govReg, ceilingVal) {
+            safeDestroyChart('marginalTop');
+            safeDestroyChart('marginalBottom');
+
+            const pts = 28;
+            const max_q = Math.max((a / b) * 0.95, q_act * 1.5, 10);
+            const trData = [], tcData = [], profitData = [], mrData = [], mcData = [];
+
+            for (let i = 0; i <= pts; i++) {
+                const curQ = (max_q / pts) * i;
+                const tr = (a - b * curQ + sub_val) * curQ;
+                const tc = fc + v_eff * curQ + c * Math.pow(curQ, 2);
+                trData.push({ x: curQ, y: tr });
+                tcData.push({ x: curQ, y: tc });
+                profitData.push({ x: curQ, y: tr - tc });
+                mrData.push({ x: curQ, y: marketType === 'perfect' ? a - b * curQ + sub_val : a - 2 * b * curQ + sub_val });
+                mcData.push({ x: curQ, y: v_eff + 2 * c * curQ });
+            }
+
+            const ctxTop = document.getElementById('chartMarginalTop').getContext('2d');
+            globalCharts.marginalTop = new Chart(ctxTop, {
+                type: 'line',
+                data: {
+                    datasets: [
+                        { label: 'Выручка TR', data: trData, borderColor: '#3b82f6', borderWidth: 2, pointRadius: 0 },
+                        { label: 'Издержки TC', data: tcData, borderColor: '#ef4444', borderWidth: 2, pointRadius: 0 },
+                        { label: 'Прибыль π(Q)', data: profitData, borderColor: '#10b981', borderWidth: 2.5, backgroundColor: 'rgba(16, 185, 129, 0.12)', fill: true, pointRadius: 0 }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { qMarker: q_act },
+                    scales: { x: { type: 'linear' } }
+                }
+            });
+
+            const ctxBottom = document.getElementById('chartMarginalBottom').getContext('2d');
+            globalCharts.marginalBottom = new Chart(ctxBottom, {
+                type: 'line',
+                data: {
+                    datasets: [
+                        { label: marketType === 'perfect' ? 'Цена спроса P(Q) + s' : 'Предельный доход MR + s', data: mrData, borderColor: '#a855f7', borderWidth: 2.5, pointRadius: 0 },
+                        { label: 'Предельные издержки MC', data: mcData, borderColor: '#f59e0b', borderWidth: 2.5, pointRadius: 0 }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { qMarker: q_act },
+                    scales: { x: { type: 'linear' } }
+                }
+            });
+        }
+
+        function renderCostStructureCompleteChart(p, q, fc, v_eff, c, q_atc_min) {
+            safeDestroyChart('marketStructure');
+            const ctx = document.getElementById('chartMarketStructure').getContext('2d');
+
+            const pts = 24;
+            const max_q = Math.max(q * 1.8, isFinite(q_atc_min) ? q_atc_min * 1.4 : 100);
+            const trData = [], tcData = [], fcData = [], vcData = [], atcData = [];
+
+            for (let i = 1; i <= pts; i++) {
+                const curQ = (max_q / pts) * i;
+                const tr = p * curQ;
+                const vc = v_eff * curQ + c * Math.pow(curQ, 2);
+                const tc = fc + vc;
+                const atc = curQ > 0 ? tc / curQ : 0;
+
+                trData.push({ x: curQ, y: tr });
+                tcData.push({ x: curQ, y: tc });
+                fcData.push({ x: curQ, y: fc });
+                vcData.push({ x: curQ, y: vc });
+                atcData.push({ x: curQ, y: atc });
+            }
+
+            globalCharts.marketStructure = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    datasets: [
+                        { label: 'Выручка TR (₸)', data: trData, borderColor: '#3b82f6', borderWidth: 2.5, pointRadius: 0 },
+                        { label: 'Совокупные издержки TC (₸)', data: tcData, borderColor: '#ef4444', borderWidth: 2.5, pointRadius: 0 },
+                        { label: 'Постоянные FC (₸)', data: fcData, borderColor: '#f59e0b', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0 },
+                        { label: 'Переменные VC (₸)', data: vcData, borderColor: '#10b981', borderWidth: 2, pointRadius: 0 },
+                        { label: 'Средние издержки ATC (₸/ед)', data: atcData, borderColor: '#a855f7', borderWidth: 2.5, borderDash: [2, 2], pointRadius: 0, yAxisID: 'y1' }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { qMarker: q },
+                    scales: {
+                        x: { type: 'linear', title: { display: true, text: 'Объём выпуска Q (ед.)', color: '#94a3b8' } },
+                        y: { type: 'linear', display: true, position: 'left', title: { display: true, text: 'Совокупные суммы (₸)', color: '#94a3b8' } },
+                        y1: { type: 'linear', display: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Средние ATC (₸/ед)', color: '#a855f7' } }
+                    }
+                }
+            });
+        }
+
+        async function submitExamToGoogleSheets(isAutoTimeout = false) {
+            if (!currentStudent || examSubmitted || submissionInProgress || !sessionToken) return;
+            if (!activeCase && !isAutoTimeout) return;
+            submissionInProgress = true;
+
+            const durationMin = Math.max(1, Math.round((Date.now() - examStartTimeMs) / 60000));
+
+            const payload = {
+                sessionToken,
+                startTime: formatAstanaTime(examStartTimeMs),
+                durationMin,
+                tabLeaves,
+                isLockedOut,
+                studentId: currentStudent.id,
+                studentName: currentStudent.name,
+                studentGroup: currentStudent.group,
+                companyRole: currentStudent.companyRole,
+                scheduleNote: currentStudent.scheduleNote,
+                projectName: activeCase ? activeCase.name : "Персональный кейс",
+                personalTask: currentStudent.taskText,
+                baseP0: activeCase ? activeCase.p : 8500,
+                baseQ0: activeCase ? activeCase.q : 1200,
+                price: parseFloat(document.getElementById('g_price').value) || 0,
+                fc: parseFloat(document.getElementById('g_fc').value) || 0,
+                avc: parseFloat(document.getElementById('g_avc').value) || 1,
+                ed: parseFloat(document.getElementById('g_ed').value) || 1.2,
+                marketType: document.getElementById('g_marketType').value,
+                govReg: document.getElementById('g_govReg').value,
+                subsidyVal: parseFloat(document.getElementById('g_subsidy_val').value) || 0,
+                ceilingVal: parseFloat(document.getElementById('g_ceiling_val').value) || 0,
+                taxRate: parseFloat(document.getElementById('g_tax_rate').value),
+                depreciation: parseFloat(document.getElementById('g_depreciation').value) || 0,
+                interest: parseFloat(document.getElementById('g_interest').value) || 0,
+                d1: parseInt(document.getElementById('f_d1').value) || 0,
+                d2: parseInt(document.getElementById('f_d2').value) || 0,
+                s1: parseInt(document.getElementById('f_s1').value) || 0,
+                s2: parseInt(document.getElementById('f_s2').value) || 0,
+                scenario: document.getElementById('g_scenario').value,
+                pasteAttempts,
+                fastBurstCount,
+                answerPrice: document.getElementById('ans_price').value,
+                answerQ: document.getElementById('ans_q').value,
+                answerTR: document.getElementById('ans_tr').value,
+                answerEAT: document.getElementById('ans_eat').value,
+                answerBEP: document.getElementById('ans_bep').value,
+                answerMoS: document.getElementById('ans_mos').value,
+                answerDOL: document.getElementById('ans_dol').value,
+                answerDWL: document.getElementById('ans_dwl').value,
+                answerSocialQ: document.getElementById('ans_social_q').value,
+                block1: document.getElementById('p_block1').value.trim(),
+                block2: document.getElementById('p_block2').value.trim(),
+                block3: document.getElementById('p_block3').value.trim(),
+                block4: document.getElementById('p_block4').value.trim(),
+                block5: document.getElementById('p_block5').value.trim(),
+                costAnalysis: document.getElementById('costStructureExplanation').value.trim()
+            };
+
+            const btn = document.getElementById('submitBtn');
+            const statusMsg = document.getElementById('submitStatusMsg');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Отправка в ведомость...`;
+            statusMsg.innerHTML = `<span class="text-sky-400">⏳ Фиксация работы в ведомости преподавателя...</span>`;
+
+            try {
+                await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+
+                let receipt = null;
+                for (let attempt = 0; attempt < 6; attempt++) {
+                    await new Promise(resolve => setTimeout(resolve, 900 + attempt * 350));
+                    try {
+                        const status = await jsonpRequest({ action: 'status', token: sessionToken }, 10000);
+                        if (status && status.status === 'ok') { receipt = status; break; }
+                    } catch (_) { /* следующий цикл повторит проверку квитанции */ }
+                }
+                if (!receipt) throw new Error('Сервер не выдал подтверждение записи. Данные сохранены локально; повторите отправку.');
+
+                examSubmitted = true;
+                if (examTimerId) {
+                    clearInterval(examTimerId);
+                    examTimerId = null;
+                }
+                const display = document.getElementById('examTimerDisplay');
+                if (display) {
+                    display.textContent = isLockedOut ? "БЛОКИРОВКА" : "ОТПРАВЛЕНО";
+                    display.className = isLockedOut ? "text-sm font-black text-red-400" : "text-sm font-black text-emerald-400";
+                }
+                btn.innerHTML = `<i class="fas fa-check"></i> Сдано в ведомость`;
+                localStorage.removeItem(draftKey());
+                statusMsg.innerHTML = `<span class="text-emerald-400 font-bold">✅ Работа принята и записана в ведомость (квитанция: ${receipt.timestamp}). Оценка будет объявлена преподавателем после проверки.</span>`;
+                if (isLockedOut) {
+                    document.getElementById('lockoutSubmitInfo').textContent = "✅ Данные зафиксированы и переданы в ведомость преподавателя.";
+                }
+            } catch (err) {
+                submissionInProgress = false;
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fas fa-paper-plane"></i> Сдать проект в ведомость`;
+                statusMsg.innerHTML = `<span class="text-red-400 font-bold">⚠ ${err.message || 'Ошибка отправки.'}</span>`;
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initStudentSelect();
+            bindAntiCheat();
+            document.addEventListener('input', (event) => {
+                if (event.target && event.target.id && event.target.id.startsWith('ans_')) validatePassport();
+                persistDraft();
+            });
+            window.addEventListener('beforeunload', persistDraft);
+        });
+    </script>
+</body>
+</html>
