@@ -39,7 +39,7 @@
                         Финальный экзамен: Управленческая Экономика
                         <span id="headerGroupBadge" class="text-xs bg-indigo-500/20 text-indigo-300 px-2.5 py-0.5 rounded border border-indigo-500/30">AlmaU MBA • 80 мин</span>
                     </h1>
-                    <p id="headerStudentInfo" class="text-xs text-slate-400 mt-0.5">Высшая Школа Бизнеса AlmaU • Графический анализ пересечений MR=MC, TR=TC, D=S и MC=MB</p>
+                    <p id="headerStudentInfo" class="text-xs text-slate-400 mt-0.5">Высшая Школа Бизнеса AlmaU</p>
                 </div>
             </div>
 
@@ -110,7 +110,6 @@
             <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 text-xs text-slate-300 space-y-1.5">
                 <div class="font-bold text-amber-400 uppercase text-[11px]"><i class="fas fa-shield-halved mr-1"></i>Регламент и античитинг:</div>
                 <ul class="list-disc list-inside space-y-1 text-slate-400">
-                    <li>Оптимум цены, выпуска и точку безубыточности определяйте <b>по пересечению кривых</b> (<code class="text-indigo-300">MR = MC</code>, <code class="text-indigo-300">TR = TC</code>, <code class="text-indigo-300">D = S</code>).</li>
                     <li><b>Вставка и копирование (<code class="text-red-300">Ctrl+C / Ctrl+V</code>) отключены.</b></li>
                     <li><b>Контроль вкладок:</b> 1-й выход — предупреждение; 2-й выход — <b>полная очистка введённых данных</b>; 3-й выход — <b>штраф −20 баллов</b>; 4-й выход — <b>блокировка и автоотправка</b>.</li>
                 </ul>
@@ -1432,14 +1431,14 @@
             safeDestroyChart('factors');
             const fCtx = document.getElementById('chartFactors');
             if (fCtx) {
-                const dData = qArr.map(q => ({ x: q, y: Math.max(0, m.a - m.b * q) }));
-                const sData = qArr.map(q => ({ x: q, y: Math.max(0, m.v_eff + 2 * m.c * q - m.sub_val) }));
+                const dData = qArr.map(q => ({ x: q, y: m.a - m.b * q })).filter(pt => pt.y >= 0);
+                const sData = qArr.map(q => ({ x: q, y: m.v_eff + 2 * m.c * q - m.sub_val })).filter(pt => pt.y >= 0);
                 globalCharts.factors = new Chart(fCtx, {
                     type: 'line',
                     data: {
                         datasets: [
-                            { label: 'Спрос D(Q)', data: dData, borderColor: '#3b82f6', tension: 0.1, pointRadius: 0 },
-                            { label: 'Предложение S(Q)', data: sData, borderColor: '#f59e0b', tension: 0.1, pointRadius: 0 }
+                            { label: 'Спрос D(Q)', data: dData, borderColor: '#3b82f6', tension: 0, pointRadius: 0 },
+                            { label: 'Предложение S(Q)', data: sData, borderColor: '#f59e0b', tension: 0, pointRadius: 0 }
                         ]
                     },
                     options: {
@@ -1452,7 +1451,7 @@
                         },
                         scales: {
                             x: { type: 'linear', ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
-                            y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.08)' } }
+                            y: { min: 0, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.08)' } }
                         }
                     }
                 });
@@ -1493,11 +1492,11 @@
             const sCtx = document.getElementById('chartSurplus');
             if (sCtx) {
                 const ds = [
-                    { label: 'D(Q)', data: qArr.map(q => ({ x: q, y: Math.max(0, m.a - m.b * q) })), borderColor: '#3b82f6', tension: 0.1, pointRadius: 0 },
-                    { label: 'MC / S(Q)', data: qArr.map(q => ({ x: q, y: Math.max(0, m.v_eff + 2 * m.c * q) })), borderColor: '#f59e0b', tension: 0.1, pointRadius: 0 }
+                    { label: 'D(Q)', data: qArr.map(q => ({ x: q, y: m.a - m.b * q })).filter(pt => pt.y >= 0), borderColor: '#3b82f6', tension: 0, pointRadius: 0 },
+                    { label: 'MC / S(Q)', data: qArr.map(q => ({ x: q, y: m.v_eff + 2 * m.c * q })).filter(pt => pt.y >= 0), borderColor: '#f59e0b', tension: 0, pointRadius: 0 }
                 ];
                 if (m.externalBenefit > 0) {
-                    ds.push({ label: 'MB = D + ext', data: qArr.map(q => ({ x: q, y: Math.max(0, m.a + m.externalBenefit - m.b * q) })), borderColor: '#a855f7', borderDash: [5, 4], tension: 0.1, pointRadius: 0 });
+                    ds.push({ label: 'MB = D + ext', data: qArr.map(q => ({ x: q, y: m.a + m.externalBenefit - m.b * q })).filter(pt => pt.y >= 0), borderColor: '#a855f7', borderDash: [5, 4], tension: 0, pointRadius: 0 });
                 }
                 if (m.govReg === 'ceiling' && m.ceiling_val > 0) {
                     ds.push({ label: 'Pmax', data: [{ x: 0, y: m.ceiling_val }, { x: maxQ, y: m.ceiling_val }], borderColor: '#ef4444', borderDash: [6, 3], pointRadius: 0 });
@@ -1521,7 +1520,7 @@
                         },
                         scales: {
                             x: { type: 'linear', ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
-                            y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.08)' } }
+                            y: { min: 0, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.08)' } }
                         }
                     }
                 });
@@ -1560,16 +1559,16 @@
             safeDestroyChart('marginalBottom');
             const mbCtx = document.getElementById('chartMarginalBottom');
             if (mbCtx) {
-                const mrArr = qArr.map(q => ({ x: q, y: Math.max(0, m.a + m.sub_val - 2 * m.b * q) }));
-                const mcArr = qArr.map(q => ({ x: q, y: Math.max(0, m.v_eff + 2 * m.c * q) }));
-                const pArr = qArr.map(q => ({ x: q, y: Math.max(0, m.a - m.b * q) }));
+                const mrArr = qArr.map(q => ({ x: q, y: m.a + m.sub_val - 2 * m.b * q })).filter(pt => pt.y >= 0);
+                const mcArr = qArr.map(q => ({ x: q, y: m.v_eff + 2 * m.c * q })).filter(pt => pt.y >= 0);
+                const pArr = qArr.map(q => ({ x: q, y: m.a - m.b * q })).filter(pt => pt.y >= 0);
                 globalCharts.marginalBottom = new Chart(mbCtx, {
                     type: 'line',
                     data: {
                         datasets: [
-                            { label: 'D / P(Q)', data: pArr, borderColor: '#3b82f6', borderDash: [4, 4], pointRadius: 0 },
-                            { label: 'MR(Q)', data: mrArr, borderColor: '#a855f7', pointRadius: 0 },
-                            { label: 'MC(Q)', data: mcArr, borderColor: '#f59e0b', pointRadius: 0 }
+                            { label: 'D / P(Q)', data: pArr, borderColor: '#3b82f6', borderDash: [4, 4], tension: 0, pointRadius: 0 },
+                            { label: 'MR(Q)', data: mrArr, borderColor: '#a855f7', tension: 0, pointRadius: 0 },
+                            { label: 'MC(Q)', data: mcArr, borderColor: '#f59e0b', tension: 0, pointRadius: 0 }
                         ]
                     },
                     options: {
@@ -1579,7 +1578,7 @@
                         plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 } } }, qMarker: m.q_act },
                         scales: {
                             x: { type: 'linear', ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
-                            y: { ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { color: 'rgba(255,255,255,0.08)' } }
+                            y: { min: 0, ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { color: 'rgba(255,255,255,0.08)' } }
                         }
                     }
                 });
