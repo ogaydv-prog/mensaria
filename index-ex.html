@@ -94,7 +94,7 @@
 
             <div class="space-y-3">
                 <label for="studentSelect" class="block text-[11px] uppercase font-bold tracking-wider text-slate-400">
-                    ФИО Слушателя (25 индивидуальных кейсов + #26 тестовый профиль):
+                    ФИО Слушателя (13 оставшихся кейсов + #26 тестовый профиль):
                 </label>
                 <div class="flex flex-col sm:flex-row gap-3">
                     <select id="studentSelect" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs font-bold text-indigo-300 focus:ring-2 focus:ring-indigo-500 outline-none">
@@ -243,7 +243,8 @@
                             <select id="g_tax_rate" disabled class="w-full bg-slate-900/80 border border-slate-800 rounded p-2 text-slate-400 font-bold cursor-not-allowed">
                                 <option value="0.20" selected>20% (Стандартный режим КПН)</option>
                                 <option value="0.25">25% (Банковская деятельность, кроме кредитования бизнеса)</option>
-                                <option value="0.05">5% (Социальная сфера / Льготный)</option>
+                                <option value="0.05">5% (Социальная сфера / Льготный, 2026 г.)</option>
+                                <option value="0.10">10% (Медицина с 01.01.2027 г.)</option>
                                 <option value="0.00">0% — Режим полного освобождения</option>
                             </select>
                         </div>
@@ -600,68 +601,8 @@
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwItpc8AfgDldMDSlzE6BK0qGdCv0sFdsJh6rahbTcPXCc-jhyxzvruJ1CyXbtItquy/exec";
         const EXAM_DURATION_MS = 80 * 60 * 1000;
 
-        // 25 персональных кейсов под место работы и отрасль каждого слушателя + #26 ТЕСТ (правила оценки скрыты в Code.gs)
+        // 13 оставшихся слушателей (исходные ID сохранены для совместимости с Code.gs) + #26 ТЕСТ
         const STUDENTS_DATA = [
-            {
-                id: 1, name: "Жумабеков Жасулан Нурланович", group: "МВА-В25-МД",
-                companyRole: "Западно-Казахстанский областной филиал АО «Халык Банк» • Директор филиала",
-                scheduleNote: "Поток 19.12 (перенос на неделю)",
-                project: {
-                    sector: "Банковский сектор • Региональный филиал",
-                    name: "Цифровой кредитный скоринг МСБ vs штат менеджеров",
-                    p: 180000, q: 120, fc: 7200000, avc: 55000,
-                    marketType: "monopolistic", tax: "0.20", gov: "none", sub: 0, ceiling: 0
-                },
-                taskText: "Банковский рынок Казахстана работает в структуре олигополии с высокими регуляторными барьерами входа. Оцените внедрение цифрового скоринга МСБ (рост постоянных ИТ-затрат FC при экономии на ручной проверке заявок) на фоне удорожания фондирования (S1 = +20%) и стандартного КПН 20%. Найдите по пересечению MR = MC оптимальную цену продукта Pd и удержите чистую прибыль EAT > 0 с запасом прочности MoS >= 12%."
-            },
-            {
-                id: 2, name: "Уресаев Асхат Ордабекович", group: "МВА-В25-МД",
-                companyRole: "Tengizchevroil • Team Lead",
-                scheduleNote: "Поток 19.12 (перенос на неделю)",
-                project: {
-                    sector: "Нефтегазовый сектор • Инжиниринг и добыча",
-                    name: "Предиктивная диагностика скважин и оборудования",
-                    p: 450000, q: 60, fc: 9500000, avc: 140000,
-                    marketType: "monopolistic", tax: "0.20", gov: "none", sub: 0, ceiling: 0
-                },
-                taskText: "Сырьевой и нефтесервисный сектор характеризуется олигополией и капиталоёмкими барьерами входа. Смоделируйте внедрение цифрового мониторинга и предиктивной диагностики (технологическое снижение переменных затрат S2 = +25% при высоких FC) на фоне охлаждения спроса (D1 = −15%). По пересечению MR = MC подберите цену Pd, оцените точку безубыточности по TR = TC и удержите MoS >= 15%."
-            },
-            {
-                id: 3, name: "Болатова Жанерке Ерлановна", group: "МВА-В26-МД",
-                companyRole: "Карагандинский медицинский университет • Декан школы резидентуры и профессионального развития",
-                scheduleNote: "Поток 19.12 (перенос на неделю)",
-                project: {
-                    sector: "Высшее медицинское образование • Симуляционный центр",
-                    name: "Программа подготовки резидентов и парамедиков (симуляторы)",
-                    p: 120000, q: 250, fc: 11000000, avc: 35000,
-                    marketType: "monopolistic", tax: "0.05", gov: "subsidy", sub: 25000, ceiling: 0, ext: 25000
-                },
-                taskText: "Оцените запуск новой программы резидентуры и подготовки парамедиков с закупом современных медицинских манекенов-тренажёров (высокие FC, социальная ставка КПН 5%, госсубсидия s = 25 000 ₸/слушатель). Учтите положительные внешние эффекты (экстерналии) в здравоохранении и принцип общественного оптимума MC = MB. Найдите оптимум по пересечению графиков и порог безубыточности TR = TC при росте набора D1 = +15%."
-            },
-            {
-                id: 4, name: "Болат Қуаныш Болатұлы", group: "МВА-В26-МД",
-                companyRole: "Smart IT Solution • Директор",
-                scheduleNote: "Поток 19.12 (перенос на неделю)",
-                project: {
-                    sector: "IT & Искусственный интеллект • B2B-разработка",
-                    name: "AI-модуль автоматизации корпоративных процессов",
-                    p: 240000, q: 80, fc: 7500000, avc: 55000,
-                    marketType: "monopolistic", tax: "0.20", gov: "none", sub: 0, ceiling: 0
-                },
-                taskText: "IT-сектор сочетает монополистическую конкуренцию с эффектом масштаба и информационной асимметрией для заказчика при внедрении ИИ. Оцените инвестиции в разработку AI-решения (высокие первоначальные FC и удорожание R&D-кадров S1 = +15%) на фоне роста спроса на автоматизацию (D1 = +20%). Найдите по пересечению MR = MC цену подписки Pd, оцените внешние эффекты цифровизации и обеспечьте MoS >= 18%."
-            },
-            {
-                id: 5, name: "Симакова Юлия Сергеевна", group: "МВА-В26-МД",
-                companyRole: "ТОО «Optimum Media Solutions» • Media Group Head",
-                scheduleNote: "Поток 19.12 (перенос на неделю)",
-                project: {
-                    sector: "Медиаиндустрия & Продюсирование контента",
-                    name: "Инвестиции в продюсирование коммерческого видеопроекта",
-                    p: 95000, q: 220, fc: 7800000, avc: 28000,
-                    marketType: "monopolistic", tax: "0.20", gov: "none", sub: 0, ceiling: 0
-                },
-                taskText: "Медийный и кино-рекламный рынок работает в модели монополистической конкуренции с высокими невозвратными бюджетами производства (FC) и высокой ценовой эластичностью |Ed|. Смоделируйте сжатие рекламных бюджетов клиентов (D1 = −15% и пессимистичный сценарий). По пересечению MR = MC подберите цену размещения Pd, чтобы окупить вложения (EAT > 0) и определить точку безубыточности по TR = TC."
-            },
             {
                 id: 6, name: "Еменов Гафур Галымович", group: "МВА-О26-МД",
                 companyRole: "АО «Казпромгеофизика» • Главный инженер",
@@ -673,18 +614,6 @@
                     marketType: "monopolistic", tax: "0.20", gov: "none", sub: 0, ceiling: 0
                 },
                 taskText: "Промышленная геофизика требует высоких постоянных затрат на оборудование (FC) и лицензионных барьеров входа при тендерной борьбе за месторождения. Смоделируйте удорожание импортных датчиков и комплектующих (S1 = +20%) при базовом спросе. Найдите по пересечению MR = MC оптимальный объём партий Q_act и цену Pd, удержав MoS >= 12%."
-            },
-            {
-                id: 7, name: "Кабылжанов Данияр Бауржанович", group: "МВА-О26-МД",
-                companyRole: "АО «Пассажирские перевозки» • Главный менеджер Группы по маркетингу",
-                scheduleNote: "Поток 19.12 (перенос на неделю)",
-                project: {
-                    sector: "Железнодорожные пассажирские перевозки • Маркетинг",
-                    name: "Фирменный горячий бешбармак в поездах («эффект IKEA / VW»)",
-                    p: 3800, q: 18000, fc: 16000000, avc: 1400,
-                    marketType: "monopolistic", tax: "0.20", gov: "subsidy", sub: 500, ceiling: 0, ext: 500
-                },
-                taskText: "Кейс якорного продукта в поездах: внедрение фирменного стандартизированного горячего бешбармака по доступной цене (по аналогии с фрикадельками IKEA и сосисками Volkswagen — продукт-магнит, ради которого пассажиры выбирают поездку). Оцените эффект частичного субсидирования тарифа (s = 500 ₸/порция), найдите цену Pd по пересечению MR = MC и покажите, как рост ценности снижает эластичность |Ed| при MoS >= 15%."
             },
             {
                 id: 8, name: "Кострецов Виктор Николаевич", group: "МВА-О26-МД",
@@ -699,18 +628,6 @@
                 taskText: "Импорт и поставка промышленного нефтегазового оборудования (включая европейские/итальянские узлы) зависят от логистических и валютных шоков предложения. Смоделируйте рост закупочных и транспортных затрат (S1 = +25%) в оптимистичном сценарии спроса. Найдите по пересечению MR = MC цену контракта Pd, оцените операционный рычаг DOL и удержите EAT > 0."
             },
             {
-                id: 9, name: "Тажихан Ажар Шарханқызы", group: "МВА-О26-МД",
-                companyRole: "АО «Эйр Астана» • Бортпроводник",
-                scheduleNote: "Поток 19.12 (перенос на неделю)",
-                project: {
-                    sector: "Гражданская авиация • Управление сбоями рейсов",
-                    name: "Кейс отмены рейса KC 8285 Алматы — Мале (циклон «Каани»)",
-                    p: 280000, q: 160, fc: 14500000, avc: 95000,
-                    marketType: "monopolistic", tax: "0.20", gov: "ceiling", sub: 0, ceiling: 224000
-                },
-                taskText: "Реальный кейс авиарынка (11.12.2026): из-за тропического циклона «Каани» отменён рейс KC 8285 Алматы — Мале (Мальдивы), пассажирам предложено бесплатное перебронирование или полный возврат билета. Смоделируйте шок спроса (D1 = −20%) и внешнее тарифное ограничение (Потолок цен P_max = 224 000 ₸, т.е. 80% от P0), оценив возникший дефицит мест (Qd − Qs), асимметрию информации и потери общества DWL > 0."
-            },
-            {
                 id: 10, name: "Тілеужанова Лаура Талғатқызы", group: "МВА-О26-МД",
                 companyRole: "ТОО «Торговый дом «Бирюса»» • Оператор",
                 scheduleNote: "Поток 19.12 (перенос на неделю)",
@@ -721,42 +638,6 @@
                     marketType: "monopolistic", tax: "0.20", gov: "none", sub: 0, ceiling: 0
                 },
                 taskText: "Рынок бытовой техники работает в условиях жёсткой олигополии и высокой ценовой эластичности |Ed| из-за сравнения цен на маркетплейсах. Оцените дилемму: собственные продажи vs работа через маркетплейсы с комиссией и ростом закупочных/логистических издержек (S1 = +15%). По пересечению MR = MC найдите цену Pd и определите по графику TR = TC порог безубыточности BEP."
-            },
-            {
-                id: 11, name: "Лозовецкая Юлия Николаевна", group: "МВА-В26-МД",
-                companyRole: "ТОО «Exsolcom» • Руководитель проектов",
-                scheduleNote: "Поток 19.12 (перенос на неделю)",
-                project: {
-                    sector: "Телеком и системная интеграция • Проектный офис",
-                    name: "Штатная инженерная команда (FC) vs субподрядчики (VC)",
-                    p: 260000, q: 75, fc: 6800000, avc: 95000,
-                    marketType: "monopolistic", tax: "0.20", gov: "none", sub: 0, ceiling: 0
-                },
-                taskText: "В проектном управлении телеком- и IT-интеграции ключевой риск — рост стоимости оборудования и субподрядчиков (S1 = +20%) при фиксированных постоянных расходах штата FC. Найдите по пересечению MR = MC оптимальную цену контракта Pd, рассчитайте запас прочности MoS >= 14% и покажите влияние процентных платежей (EBIT → EBT) на чистую прибыль EAT."
-            },
-            {
-                id: 12, name: "Боранбаева Зарема Джанибековна", group: "МВА-В26-МД",
-                companyRole: "ТОО «MonAmie.kz» • Руководитель digital-направления маркетинга",
-                scheduleNote: "Поток 19.12 (перенос на неделю)",
-                project: {
-                    sector: "E-commerce и бьюти-ритейл • Digital-маркетинг",
-                    name: "Собственная e-commerce платформа vs трафик маркетплейсов",
-                    p: 24000, q: 2200, fc: 14500000, avc: 9500,
-                    marketType: "monopolistic", tax: "0.20", gov: "none", sub: 0, ceiling: 0
-                },
-                taskText: "Digital-ритейл парфюмерии и косметики функционирует в монополистической конкуренции, где развитие собственной платформы сдвигает спрос (D1 = +20%) и удерживает лояльную аудиторию от ухода на маркетплейсы. Учтите рост стоимости привлечения трафика (S1 = +15%), найдите оптимум по пересечению MR = MC и обеспечьте MoS >= 16%."
-            },
-            {
-                id: 13, name: "Керешова Эльнура Куатбековна", group: "МВА-В26-МД",
-                companyRole: "АО «Фонд развития предпринимательства „Даму“» • Главный менеджер",
-                scheduleNote: "Поток 19.12 (перенос на неделю)",
-                project: {
-                    sector: "Институты развития МСБ • Субсидирование проектов",
-                    name: "Распределение субсидий для приоритетного проекта МСБ",
-                    p: 15000, q: 2800, fc: 13500000, avc: 5800,
-                    marketType: "monopolistic", tax: "0.05", gov: "subsidy", sub: 1800, ceiling: 0, ext: 1800
-                },
-                taskText: "Оцените отбор проекта МСБ для государственной поддержки: субсидирование тарифа/ставки (режим субсидирования s = 1 800 ₸/ед, льготный КПН 5%). Покажите, как субсидия сдвигает равновесие, проверьте точку безубыточности по пересечению TR = TC и сопоставьте коммерческую устойчивость заёмщика (EAT) с общественной выгодой (MC = MB и создание рабочих мест)."
             },
             {
                 id: 14, name: "Батухтина Наталья Борисовна", group: "МВА-В26-МД",
@@ -771,28 +652,16 @@
                 taskText: "Частная стоматологическая клиника работает в модели монополистической конкуренции с высокой ролью репутации, асимметрии информации и риска индуцированного спроса. Оцените закуп высокотехнологичного оборудования (рост FC при росте цен на импортные расходники S1 = +20%, льготный КПН 5%). Найдите цену приёма/процедуры Pd по пересечению MR = MC и удержите MoS >= 15%."
             },
             {
-                id: 15, name: "Денисов Алексей Владимирович", group: "МВА-В26-МД",
-                companyRole: "ТОО «Евразийская Группа» • Менеджер по ремонту металлургического оборудования",
-                scheduleNote: "Поток 19.12 (перенос на неделю)",
-                project: {
-                    sector: "Металлургия и тяжёлая промышленность • ТОиР",
-                    name: "Собственный участок узлового ремонта (FC) vs аварийный аутсорс",
-                    p: 420000, q: 50, fc: 8500000, avc: 135000,
-                    marketType: "monopolistic", tax: "0.20", gov: "none", sub: 0, ceiling: 0
-                },
-                taskText: "Промышленный ремонт и техобслуживание в металлургии отличаются высокими постоянными издержками FC и высоким операционным рычагом DOL. Оцените организацию собственного ремонтного участка на фоне удорожания импортных запасных частей (S1 = +20%). Найдите по пересечению MR = MC расчётную цену сервиса Pd и оцените порог безубыточности по графику TR = TC."
-            },
-            {
                 id: 16, name: "Ахменкеева Надира Куанышевна", group: "МВА-О26-МД",
-                companyRole: "ИП • Руководитель",
-                scheduleNote: "Поток 19.12 (перенос на неделю)",
+                companyRole: "Врач-стоматолог • Выбор бизнес-модели практики",
+                scheduleNote: "Поток 19.12 (повторная сдача)",
                 project: {
-                    sector: "Малый бизнес (ИП) • Потребительский рынок",
-                    name: "Оптимизация себестоимости в высококонкурентной нише",
-                    p: 6500, q: 1600, fc: 2600000, avc: 2800,
-                    marketType: "perfect", tax: "0.05", gov: "none", sub: 0, ceiling: 0
+                    sector: "Стоматология • Дилемма: найм vs аренда vs команда (КПН 5% → 10% с 01.01.2027)",
+                    name: "Выбор стратегии стоматолога: найм, аренда кабинета или сбор команды",
+                    p: 28000, q: 600, fc: 5400000, avc: 11500,
+                    marketType: "monopolistic", tax: "0.05", gov: "none", sub: 0, ceiling: 0
                 },
-                taskText: "Индивидуальный предприниматель работает в нише с низкими барьерами входа, близкой к модели совершенной конкуренции (ориентир P = MC), где фирма не диктует цену выше рынка. Смоделируйте снижение себестоимости (S2 = +20%) при росте локального спроса (D1 = +10%). Найдите конкурентное равновесие, оцените EAT и MoS и сделайте вывод: продолжать работу, временно работать с убытком или выходить с рынка. Положительная EAT не является заранее заданным условием."
+                taskText: "УПРАВЛЕНЧЕСКАЯ ДИЛЕММА СТОМАТОЛОГА (с учётом налогового перехода КПН: 5% в 2026 г. → 10% с 1 января 2027 г.): выберите и обоснуйте оптимальную модель работы из 3 альтернатив. (А) Врач в найме: 0 ₸ вложений в FC, нет затрат на аренду, рентген и материалы, но доход ограничен процентом от приёма. (Б) Аренда собственного кабинета (текущая модель симулятора): постоянные затраты FC = 5 400 000 ₸/год (аренда кабинета, базовый рентген, стерилизация) и переменные VC = 11 500 ₸/приём (материалы, расходники, услуги приглашённого хирурга). (В) Сбор собственной команды (хирург, протезист, ортодонт, свой 3D-рентген): максимальные FC и высокий операционный рычаг DOL, оправданы только при устойчивом высоком спросе (D1 > 0). По пересечению MR = MC найдите цену приёма Pd, определите по пересечению TR = TC порог безубыточности BEP (когда аренда начинает окупаться лучше найма при MoS >= 15%) и в текстовом паспорте обязательно оцените, как рост ставки КПН с 5% до 10% с 01.01.2027 снизит чистую прибыль EAT и сдвинет порог готовности инвестировать."
             },
             {
                 id: 17, name: "Тулеев Бахыт Сейдазамович", group: "МВА-О26-МД",
@@ -841,18 +710,6 @@
                     marketType: "monopolistic", tax: "0.25", gov: "none", sub: 0, ceiling: 0
                 },
                 taskText: "Банк в олигопольном секторе решает задачу оптимизации операционного отдела: внедрять AI-ботов и автоматизацию (рост постоянных ИТ-затрат FC и удорожание облачной инфраструктуры S1 = +15%) или сохранять ручное обслуживание. В оптимистичном сценарии спроса найдите по пересечению MR = MC оптимальную цену продукта Pd и обеспечьте запас прочности MoS >= 15%."
-            },
-            {
-                id: 21, name: "Шабельский Александр Владимирович", group: "МВА-О26-МД",
-                companyRole: "Филиал «Консолидэйтед Контракторс Интернэшнл Компани С.А.Л.» • Инженер-проектировщик",
-                scheduleNote: "Поток 19.12 (перенос на неделю)",
-                project: {
-                    sector: "Крупное промышленное строительство • EPC-контракты",
-                    name: "Покупка собственного парка спецтехники (FC) vs аренда (VC)",
-                    p: 480000, q: 45, fc: 9200000, avc: 155000,
-                    marketType: "monopolistic", tax: "0.20", gov: "none", sub: 0, ceiling: 0
-                },
-                taskText: "В крупных EPC-проектах инженерно-строительный подрядчик выбирает между арендой тяжёлого оборудования (переменные затраты VC) и инвестициями в собственный парк (высокие FC и операционный рычаг DOL) на фоне удорожания строительных материалов (S1 = +20%). Найдите по пересечению MR = MC цену контракта Pd и удержите EAT > 0 при MoS >= 12%."
             },
             {
                 id: 22, name: "Потапова Наталья Сергеевна", group: "МВА-О26-МД",
@@ -1018,7 +875,7 @@
 
         function initStudentSelect() {
             const select = document.getElementById('studentSelect');
-            select.innerHTML = `<option value="" disabled selected>-- Выберите свое ФИО из списка (25 слушателей + #26 ТЕСТ) --</option>`;
+            select.innerHTML = `<option value="" disabled selected>-- Выберите свое ФИО из списка (13 слушателей + #26 ТЕСТ) --</option>`;
             STUDENTS_DATA.forEach(s => {
                 const opt = document.createElement('option');
                 opt.value = s.id;
@@ -1509,270 +1366,282 @@
             document.getElementById('m_cur_q').innerText = Math.round(q_act) + " ед.";
             document.getElementById('m_cur_ebitda').innerText = formatCurrency(ebitda);
 
+            const q_opt_monopoly = Math.max(0, (a + sub_val - v_eff) / (2 * b + 2 * c));
+            const q_opt_perfect = Math.max(0, (a + sub_val - v_eff) / (b + 2 * c));
+            const q_opt = mType === 'perfect' ? q_opt_perfect : q_opt_monopoly;
             const optLabel = document.getElementById('optimum_type_label');
             if (govReg === 'ceiling' && ceiling_val > 0) {
-                optLabel.innerText = "Действует потолок цен (P_max): проверьте ограничение на графиках";
-                optLabel.className = "p-2.5 bg-red-950/40 rounded border border-red-800 text-[11px] text-red-300 font-bold";
+                optLabel.innerText = `Режим: потолок цен Pmax = ${formatCurrency(ceiling_val)} (ограниченный оптимум)`;
+            } else if (mType === 'perfect') {
+                optLabel.innerText = `Режим: совершенная конкуренция (P = MC)`;
             } else {
-                optLabel.innerText = mType === 'perfect'
-                    ? "Режим: ориентир совершенной конкуренции (P = MC)"
-                    : "Режим: рыночная власть / олигополия (MR = MC)";
-                optLabel.className = "p-2.5 bg-slate-950/60 rounded border border-slate-800 text-[11px] text-slate-300";
+                optLabel.innerText = `Режим: рыночная власть (MR = MC)`;
             }
 
-            renderWaterfallChart(tr_sales, total_subsidy, tvc, fc, dep, interest, tax, eat);
-            renderBEPChart(p_seller, q_act, fc + dep, v_eff, c, typeof buh_bep_q === 'number' ? buh_bep_q : 0);
-            renderFactorsChart(a, b, v_eff, c, q_act);
-            const welfarePrice = externalBenefit > 0 ? a + externalBenefit - b * q_social : pe;
-            renderSurplusChart(a, b, v_eff, c, p_buyer, q_act, welfarePrice, welfareQ, externalBenefit, q_social);
-            renderMarginalDualCharts(a, b, v_eff, c, fc + dep, q_act, sub_val, mType, govReg, ceiling_val);
-            renderCostStructureCompleteChart(p_seller, q_act, fc + dep, v_eff, c, Math.round(Math.sqrt((fc + dep) / c)));
+            renderAllCharts({
+                base_p0, base_q0, a, b, v_eff, c, fc, dep, interest, tax_rate,
+                p_buyer, p_seller, q_act, q_demand, q_supply, qe, pe, q_social, q_opt,
+                externalBenefit, sub_val, ceiling_val, govReg, tr_sales, total_subsidy,
+                tvc, cm_total, ebitda, ebit, ebt, tax, eat, buh_bep_q
+            });
 
             validatePassport();
+            persistDraft();
         }
 
-        function renderWaterfallChart(tr, sub, tvc, fc, dep, interest, tax, eat) {
+        function renderAllCharts(m) {
+            const maxQ = Math.max(m.base_q0 * 2.2, m.q_act * 1.4, m.q_opt * 1.4, m.qe * 1.4, 20);
+            const steps = 24;
+            const qArr = Array.from({ length: steps + 1 }, (_, i) => Math.round((maxQ * i) / steps));
+
+            // 1. Waterfall P&L
             safeDestroyChart('waterfall');
-            const ctx = document.getElementById('chartWaterfall').getContext('2d');
-            const dataArr = [
-                [0, tr],
-                [tr, tr + sub],
-                [tr + sub - tvc, tr + sub],
-                [tr + sub - tvc - fc, tr + sub - tvc],
-                [tr + sub - tvc - fc - dep, tr + sub - tvc - fc],
-                [tr + sub - tvc - fc - dep - interest, tr + sub - tvc - fc - dep],
-                [tr + sub - tvc - fc - dep - interest - tax, tr + sub - tvc - fc - dep - interest],
-                [0, eat]
-            ];
-            globalCharts.waterfall = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: ['Выручка', 'Субсидии', 'TVC', 'FC', 'Амортизация', 'Проценты', 'КПН', 'EAT (Чистая)'],
-                    datasets: [{
-                        data: dataArr,
-                        backgroundColor: ['#3b82f6', '#f59e0b', '#ef4444', '#ef4444', '#64748b', '#64748b', '#ef4444', eat >= 0 ? '#10b981' : '#ef4444']
-                    }]
-                },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
-            });
-        }
-
-        function renderBEPChart(p_eff, q, fc_tot, v_eff, c, bep_q) {
-            safeDestroyChart('bep');
-            const ctx = document.getElementById('chartBEP').getContext('2d');
-            const max_q = Math.max(q, bep_q) * 1.5 || 100;
-            const pts = 24, trData = [], tcData = [];
-            for (let i = 0; i <= pts; i++) {
-                const curQ = (max_q / pts) * i;
-                trData.push({ x: curQ, y: p_eff * curQ });
-                tcData.push({ x: curQ, y: fc_tot + v_eff * curQ + c * Math.pow(curQ, 2) });
-            }
-            globalCharts.bep = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    datasets: [
-                        { label: 'Выручка TR', data: trData, borderColor: '#3b82f6', borderWidth: 2.5, pointRadius: 0 },
-                        { label: 'Издержки TC', data: tcData, borderColor: '#ef4444', borderWidth: 2.5, pointRadius: 0 }
-                    ]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false,
-                    plugins: { qMarker: q },
-                    scales: { x: { type: 'linear', title: { display: true, text: 'Выпуск Q (ед.)', color: '#94a3b8' } } }
-                }
-            });
-        }
-
-        function renderFactorsChart(a, b, v_eff, c, q) {
-            safeDestroyChart('factors');
-            const ctx = document.getElementById('chartFactors').getContext('2d');
-            const max_q = Math.max(q * 1.8, (a / b) * 0.9) || 100;
-            const pts = 24, d1_data = [], s1_data = [];
-            for (let i = 0; i <= pts; i++) {
-                const curQ = (max_q / pts) * i;
-                d1_data.push({ x: curQ, y: Math.max(0, a - b * curQ) });
-                s1_data.push({ x: curQ, y: v_eff + 2 * c * curQ });
-            }
-            globalCharts.factors = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    datasets: [
-                        { label: 'Спрос D(Q)', data: d1_data, borderColor: '#3b82f6', borderWidth: 2.5, pointRadius: 0 },
-                        { label: 'Предложение S(Q)', data: s1_data, borderColor: '#f59e0b', borderWidth: 2.5, pointRadius: 0 }
-                    ]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false,
-                    plugins: { qMarker: q },
-                    scales: { x: { type: 'linear', title: { display: true, text: 'Выпуск Q (ед.)', color: '#94a3b8' } } }
-                }
-            });
-        }
-
-        function renderSurplusChart(a, b, v_eff, c, p, q, pe, qe, externalBenefit = 0, qSocial = 0) {
-            safeDestroyChart('surplus');
-            const ctx = document.getElementById('chartSurplus').getContext('2d');
-            const max_q = Math.max(q, qe) * 1.5 || 100;
-            const pts = 24, dData = [], sData = [], mbData = [];
-            for (let i = 0; i <= pts; i++) {
-                const curQ = (max_q / pts) * i;
-                dData.push({ x: curQ, y: Math.max(0, a - b * curQ) });
-                sData.push({ x: curQ, y: v_eff + 2 * c * curQ });
-                if (externalBenefit > 0) mbData.push({ x: curQ, y: Math.max(0, a + externalBenefit - b * curQ) });
-            }
-            const datasets = [
-                { label: 'Спрос D(Q)', data: dData, borderColor: '#3b82f6', borderWidth: 2.5, pointRadius: 0 },
-                { label: 'Предложение / MC(Q)', data: sData, borderColor: '#f59e0b', borderWidth: 2.5, pointRadius: 0 },
-                { label: `Цена Pd = ${formatCurrency(p)}`, data: [{ x: 0, y: p }, { x: max_q, y: p }], borderColor: '#10b981', borderDash: [4, 4], borderWidth: 2, pointRadius: 0 }
-            ];
-            if (externalBenefit > 0) datasets.splice(1, 0, { label: 'Социальная MB(Q)', data: mbData, borderColor: '#a855f7', borderDash: [6, 3], borderWidth: 2.2, pointRadius: 0 });
-            globalCharts.surplus = new Chart(ctx, {
-                type: 'line',
-                data: { datasets },
-                options: {
-                    responsive: true, maintainAspectRatio: false,
-                    plugins: { dwlData: { p, pe, q, qe, v_eff, c, a, b, externalBenefit }, qMarker: q },
-                    scales: { x: { type: 'linear', title: { display: true, text: 'Выпуск Q (ед.)', color: '#94a3b8' } } }
-                }
-            });
-        }
-
-        function renderMarginalDualCharts(a, b, v_eff, c, fc, q_act, sub_val, marketType, govReg, ceilingVal) {
-            safeDestroyChart('marginalTop');
-            safeDestroyChart('marginalBottom');
-
-            const pts = 28;
-            const max_q = Math.max((a / b) * 0.95, q_act * 1.5, 10);
-            const trData = [], tcData = [], profitData = [], mrData = [], mcData = [];
-
-            for (let i = 0; i <= pts; i++) {
-                const curQ = (max_q / pts) * i;
-                const tr = (a - b * curQ + sub_val) * curQ;
-                const tc = fc + v_eff * curQ + c * Math.pow(curQ, 2);
-                trData.push({ x: curQ, y: tr });
-                tcData.push({ x: curQ, y: tc });
-                profitData.push({ x: curQ, y: tr - tc });
-                mrData.push({ x: curQ, y: marketType === 'perfect' ? a - b * curQ + sub_val : a - 2 * b * curQ + sub_val });
-                mcData.push({ x: curQ, y: v_eff + 2 * c * curQ });
-            }
-
-            const ctxTop = document.getElementById('chartMarginalTop').getContext('2d');
-            globalCharts.marginalTop = new Chart(ctxTop, {
-                type: 'line',
-                data: {
-                    datasets: [
-                        { label: 'Выручка TR', data: trData, borderColor: '#3b82f6', borderWidth: 2, pointRadius: 0 },
-                        { label: 'Издержки TC', data: tcData, borderColor: '#ef4444', borderWidth: 2, pointRadius: 0 },
-                        { label: 'Прибыль π(Q)', data: profitData, borderColor: '#10b981', borderWidth: 2.5, backgroundColor: 'rgba(16, 185, 129, 0.12)', fill: true, pointRadius: 0 }
-                    ]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false,
-                    plugins: { qMarker: q_act },
-                    scales: { x: { type: 'linear' } }
-                }
-            });
-
-            const ctxBottom = document.getElementById('chartMarginalBottom').getContext('2d');
-            globalCharts.marginalBottom = new Chart(ctxBottom, {
-                type: 'line',
-                data: {
-                    datasets: [
-                        { label: marketType === 'perfect' ? 'Цена спроса P(Q) + s' : 'Предельный доход MR + s', data: mrData, borderColor: '#a855f7', borderWidth: 2.5, pointRadius: 0 },
-                        { label: 'Предельные издержки MC', data: mcData, borderColor: '#f59e0b', borderWidth: 2.5, pointRadius: 0 }
-                    ]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false,
-                    plugins: { qMarker: q_act },
-                    scales: { x: { type: 'linear' } }
-                }
-            });
-        }
-
-        function renderCostStructureCompleteChart(p, q, fc, v_eff, c, q_atc_min) {
-            safeDestroyChart('marketStructure');
-            const ctx = document.getElementById('chartMarketStructure').getContext('2d');
-
-            const pts = 24;
-            const max_q = Math.max(q * 1.8, isFinite(q_atc_min) ? q_atc_min * 1.4 : 100);
-            const trData = [], tcData = [], fcData = [], vcData = [], atcData = [];
-
-            for (let i = 1; i <= pts; i++) {
-                const curQ = (max_q / pts) * i;
-                const tr = p * curQ;
-                const vc = v_eff * curQ + c * Math.pow(curQ, 2);
-                const tc = fc + vc;
-                const atc = curQ > 0 ? tc / curQ : 0;
-
-                trData.push({ x: curQ, y: tr });
-                tcData.push({ x: curQ, y: tc });
-                fcData.push({ x: curQ, y: fc });
-                vcData.push({ x: curQ, y: vc });
-                atcData.push({ x: curQ, y: atc });
-            }
-
-            globalCharts.marketStructure = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    datasets: [
-                        { label: 'Выручка TR (₸)', data: trData, borderColor: '#3b82f6', borderWidth: 2.5, pointRadius: 0 },
-                        { label: 'Совокупные издержки TC (₸)', data: tcData, borderColor: '#ef4444', borderWidth: 2.5, pointRadius: 0 },
-                        { label: 'Постоянные FC (₸)', data: fcData, borderColor: '#f59e0b', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0 },
-                        { label: 'Переменные VC (₸)', data: vcData, borderColor: '#10b981', borderWidth: 2, pointRadius: 0 },
-                        { label: 'Средние издержки ATC (₸/ед)', data: atcData, borderColor: '#a855f7', borderWidth: 2.5, borderDash: [2, 2], pointRadius: 0, yAxisID: 'y1' }
-                    ]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false,
-                    plugins: { qMarker: q },
-                    scales: {
-                        x: { type: 'linear', title: { display: true, text: 'Объём выпуска Q (ед.)', color: '#94a3b8' } },
-                        y: { type: 'linear', display: true, position: 'left', title: { display: true, text: 'Совокупные суммы (₸)', color: '#94a3b8' } },
-                        y1: { type: 'linear', display: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Средние ATC (₸/ед)', color: '#a855f7' } }
+            const wfCtx = document.getElementById('chartWaterfall');
+            if (wfCtx) {
+                globalCharts.waterfall = new Chart(wfCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['TR + Субс.', 'TVC', 'CM', 'FC', 'EBITDA', 'Аморт.', 'EBIT', 'Проценты', 'EBT', 'КПН', 'EAT'],
+                        datasets: [{
+                            label: '₸',
+                            data: [
+                                m.tr_sales + m.total_subsidy, -m.tvc, m.cm_total, -m.fc,
+                                m.ebitda, -m.dep, m.ebit, -m.interest, m.ebt, -m.tax, m.eat
+                            ],
+                            backgroundColor: [
+                                '#3b82f6', '#ef4444', '#6366f1', '#f59e0b',
+                                '#14b8a6', '#64748b', '#0ea5e9', '#94a3b8',
+                                '#a855f7', '#dc2626', m.eat >= 0 ? '#10b981' : '#ef4444'
+                            ],
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                            y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.08)' } }
+                        }
                     }
+                });
+            }
+
+            // 2. Шоки D и S
+            safeDestroyChart('factors');
+            const fCtx = document.getElementById('chartFactors');
+            if (fCtx) {
+                const dData = qArr.map(q => ({ x: q, y: Math.max(0, m.a - m.b * q) }));
+                const sData = qArr.map(q => ({ x: q, y: Math.max(0, m.v_eff + 2 * m.c * q - m.sub_val) }));
+                globalCharts.factors = new Chart(fCtx, {
+                    type: 'line',
+                    data: {
+                        datasets: [
+                            { label: 'Спрос D(Q)', data: dData, borderColor: '#3b82f6', tension: 0.1, pointRadius: 0 },
+                            { label: 'Предложение S(Q)', data: sData, borderColor: '#f59e0b', tension: 0.1, pointRadius: 0 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        parsing: false,
+                        plugins: {
+                            legend: { labels: { color: '#cbd5e1', font: { size: 11 } } },
+                            qMarker: m.q_act
+                        },
+                        scales: {
+                            x: { type: 'linear', ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                            y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.08)' } }
+                        }
+                    }
+                });
+            }
+
+            // 3. CVP & BEP
+            safeDestroyChart('bep');
+            const bCtx = document.getElementById('chartBEP');
+            if (bCtx) {
+                const trLine = qArr.map(q => ({ x: q, y: m.p_seller * q }));
+                const tcLine = qArr.map(q => ({ x: q, y: m.fc + m.dep + m.v_eff * q + m.c * q * q }));
+                globalCharts.bep = new Chart(bCtx, {
+                    type: 'line',
+                    data: {
+                        datasets: [
+                            { label: 'TR(Q) выручка', data: trLine, borderColor: '#3b82f6', tension: 0.1, pointRadius: 0 },
+                            { label: 'TC(Q) издержки (с аморт.)', data: tcLine, borderColor: '#ef4444', tension: 0.1, pointRadius: 0 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        parsing: false,
+                        plugins: {
+                            legend: { labels: { color: '#cbd5e1', font: { size: 11 } } },
+                            qMarker: m.q_act
+                        },
+                        scales: {
+                            x: { type: 'linear', ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                            y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.08)' } }
+                        }
+                    }
+                });
+            }
+
+            // 4. Равновесие и DWL
+            safeDestroyChart('surplus');
+            const sCtx = document.getElementById('chartSurplus');
+            if (sCtx) {
+                const ds = [
+                    { label: 'D(Q)', data: qArr.map(q => ({ x: q, y: Math.max(0, m.a - m.b * q) })), borderColor: '#3b82f6', tension: 0.1, pointRadius: 0 },
+                    { label: 'MC / S(Q)', data: qArr.map(q => ({ x: q, y: Math.max(0, m.v_eff + 2 * m.c * q) })), borderColor: '#f59e0b', tension: 0.1, pointRadius: 0 }
+                ];
+                if (m.externalBenefit > 0) {
+                    ds.push({ label: 'MB = D + ext', data: qArr.map(q => ({ x: q, y: Math.max(0, m.a + m.externalBenefit - m.b * q) })), borderColor: '#a855f7', borderDash: [5, 4], tension: 0.1, pointRadius: 0 });
                 }
-            });
+                if (m.govReg === 'ceiling' && m.ceiling_val > 0) {
+                    ds.push({ label: 'Pmax', data: [{ x: 0, y: m.ceiling_val }, { x: maxQ, y: m.ceiling_val }], borderColor: '#ef4444', borderDash: [6, 3], pointRadius: 0 });
+                }
+                globalCharts.surplus = new Chart(sCtx, {
+                    type: 'line',
+                    data: { datasets: ds },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        parsing: false,
+                        plugins: {
+                            legend: { labels: { color: '#cbd5e1', font: { size: 11 } } },
+                            qMarker: m.q_act,
+                            dwlData: {
+                                pe: m.externalBenefit > 0 ? (m.a + m.externalBenefit - m.b * m.q_social) : m.pe,
+                                q: m.q_act,
+                                qe: m.externalBenefit > 0 ? m.q_social : m.qe,
+                                v_eff: m.v_eff, c: m.c, a: m.a, b: m.b, externalBenefit: m.externalBenefit
+                            }
+                        },
+                        scales: {
+                            x: { type: 'linear', ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                            y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.08)' } }
+                        }
+                    }
+                });
+            }
+
+            // 5a. MR = MC (верхний: TR, TC, Profit)
+            safeDestroyChart('marginalTop');
+            const mtCtx = document.getElementById('chartMarginalTop');
+            if (mtCtx) {
+                const trArr = qArr.map(q => ({ x: q, y: (m.a - m.b * q + m.sub_val) * q }));
+                const tcArr = qArr.map(q => ({ x: q, y: m.fc + m.v_eff * q + m.c * q * q }));
+                const piArr = qArr.map(q => ({ x: q, y: (m.a - m.b * q + m.sub_val) * q - (m.fc + m.v_eff * q + m.c * q * q) }));
+                globalCharts.marginalTop = new Chart(mtCtx, {
+                    type: 'line',
+                    data: {
+                        datasets: [
+                            { label: 'TR(Q)', data: trArr, borderColor: '#3b82f6', pointRadius: 0 },
+                            { label: 'TC(Q)', data: tcArr, borderColor: '#ef4444', pointRadius: 0 },
+                            { label: 'Прибыль π(Q)', data: piArr, borderColor: '#10b981', pointRadius: 0 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        parsing: false,
+                        plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 } } }, qMarker: m.q_act },
+                        scales: {
+                            x: { type: 'linear', ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                            y: { ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { color: 'rgba(255,255,255,0.08)' } }
+                        }
+                    }
+                });
+            }
+
+            // 5b. MR = MC (нижний)
+            safeDestroyChart('marginalBottom');
+            const mbCtx = document.getElementById('chartMarginalBottom');
+            if (mbCtx) {
+                const mrArr = qArr.map(q => ({ x: q, y: Math.max(0, m.a + m.sub_val - 2 * m.b * q) }));
+                const mcArr = qArr.map(q => ({ x: q, y: Math.max(0, m.v_eff + 2 * m.c * q) }));
+                const pArr = qArr.map(q => ({ x: q, y: Math.max(0, m.a - m.b * q) }));
+                globalCharts.marginalBottom = new Chart(mbCtx, {
+                    type: 'line',
+                    data: {
+                        datasets: [
+                            { label: 'D / P(Q)', data: pArr, borderColor: '#3b82f6', borderDash: [4, 4], pointRadius: 0 },
+                            { label: 'MR(Q)', data: mrArr, borderColor: '#a855f7', pointRadius: 0 },
+                            { label: 'MC(Q)', data: mcArr, borderColor: '#f59e0b', pointRadius: 0 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        parsing: false,
+                        plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 } } }, qMarker: m.q_act },
+                        scales: {
+                            x: { type: 'linear', ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                            y: { ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { color: 'rgba(255,255,255,0.08)' } }
+                        }
+                    }
+                });
+            }
+
+            // 6. Анализ затрат и ATC(Q)
+            safeDestroyChart('marketStructure');
+            const msCtx = document.getElementById('chartMarketStructure');
+            if (msCtx) {
+                const qPos = qArr.filter(q => q > 0);
+                const atcArr = qPos.map(q => ({ x: q, y: (m.fc / q) + m.v_eff + m.c * q }));
+                const avcArr = qPos.map(q => ({ x: q, y: m.v_eff + m.c * q }));
+                const mcArr = qPos.map(q => ({ x: q, y: m.v_eff + 2 * m.c * q }));
+                globalCharts.marketStructure = new Chart(msCtx, {
+                    type: 'line',
+                    data: {
+                        datasets: [
+                            { label: 'ATC(Q)', data: atcArr, borderColor: '#a855f7', pointRadius: 0 },
+                            { label: 'AVC(Q)', data: avcArr, borderColor: '#3b82f6', pointRadius: 0 },
+                            { label: 'MC(Q)', data: mcArr, borderColor: '#f59e0b', pointRadius: 0 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        parsing: false,
+                        plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } }, qMarker: m.q_act },
+                        scales: {
+                            x: { type: 'linear', ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                            y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.08)' } }
+                        }
+                    }
+                });
+            }
         }
 
-        async function submitExamToGoogleSheets(isAutoTimeout = false) {
-            if (!currentStudent || examSubmitted || submissionInProgress || !sessionToken) return;
-            if (!activeCase && !isAutoTimeout) return;
+        async function submitExamToGoogleSheets(isAuto = false) {
+            if (!currentStudent || !sessionToken || examSubmitted || submissionInProgress) return;
             submissionInProgress = true;
-
-            const durationMin = Math.max(1, Math.round((Date.now() - examStartTimeMs) / 60000));
+            const statusEl = document.getElementById('submitStatusMsg');
+            const submitBtn = document.getElementById('submitBtn');
+            if (submitBtn) submitBtn.disabled = true;
+            if (statusEl) statusEl.innerHTML = `<span class="text-sky-400 font-bold">Отправка работы на сервер...</span>`;
 
             const payload = {
                 sessionToken,
-                startTime: formatAstanaTime(examStartTimeMs),
-                durationMin,
-                tabLeaves,
-                isLockedOut,
                 studentId: currentStudent.id,
                 studentName: currentStudent.name,
                 studentGroup: currentStudent.group,
                 companyRole: currentStudent.companyRole,
                 scheduleNote: currentStudent.scheduleNote,
-                projectName: activeCase ? activeCase.name : "Персональный кейс",
+                projectName: activeCase ? activeCase.name : "",
                 personalTask: currentStudent.taskText,
-                baseP0: activeCase ? activeCase.p : 8500,
-                baseQ0: activeCase ? activeCase.q : 1200,
-                price: parseFloat(document.getElementById('g_price').value) || 0,
-                fc: parseFloat(document.getElementById('g_fc').value) || 0,
-                avc: parseFloat(document.getElementById('g_avc').value) || 1,
-                ed: parseFloat(document.getElementById('g_ed').value) || 1.2,
-                marketType: document.getElementById('g_marketType').value,
-                govReg: document.getElementById('g_govReg').value,
-                subsidyVal: parseFloat(document.getElementById('g_subsidy_val').value) || 0,
-                ceilingVal: parseFloat(document.getElementById('g_ceiling_val').value) || 0,
-                taxRate: parseFloat(document.getElementById('g_tax_rate').value),
-                depreciation: parseFloat(document.getElementById('g_depreciation').value) || 0,
-                interest: parseFloat(document.getElementById('g_interest').value) || 0,
-                d1: parseInt(document.getElementById('f_d1').value) || 0,
-                d2: parseInt(document.getElementById('f_d2').value) || 0,
-                s1: parseInt(document.getElementById('f_s1').value) || 0,
-                s2: parseInt(document.getElementById('f_s2').value) || 0,
+                price: document.getElementById('g_price').value,
+                ed: document.getElementById('g_ed').value,
+                d1: document.getElementById('f_d1').value,
+                d2: document.getElementById('f_d2').value,
+                s1: document.getElementById('f_s1').value,
+                s2: document.getElementById('f_s2').value,
                 scenario: document.getElementById('g_scenario').value,
+                govReg: document.getElementById('g_govReg').value,
+                tabLeaves,
                 pasteAttempts,
                 fastBurstCount,
                 answerPrice: document.getElementById('ans_price').value,
@@ -1783,71 +1652,50 @@
                 answerMoS: document.getElementById('ans_mos').value,
                 answerDOL: document.getElementById('ans_dol').value,
                 answerDWL: document.getElementById('ans_dwl').value,
-                answerSocialQ: "0",
-                block1: document.getElementById('p_block1').value.trim(),
-                block2: document.getElementById('p_block2').value.trim(),
-                block3: document.getElementById('p_block3').value.trim(),
-                block4: document.getElementById('p_block4').value.trim(),
-                block5: document.getElementById('p_block5').value.trim(),
-                costAnalysis: document.getElementById('costStructureExplanation').value.trim()
+                block1: document.getElementById('p_block1').value,
+                block2: document.getElementById('p_block2').value,
+                block3: document.getElementById('p_block3').value,
+                block4: document.getElementById('p_block4').value,
+                block5: document.getElementById('p_block5').value,
+                costAnalysis: document.getElementById('costStructureExplanation').value
             };
 
-            const btn = document.getElementById('submitBtn');
-            const statusMsg = document.getElementById('submitStatusMsg');
-            btn.disabled = true;
-            btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Отправка в ведомость...`;
-            statusMsg.innerHTML = `<span class="text-sky-400">⏳ Фиксация работы в ведомости преподавателя...</span>`;
-
             try {
-                await fetch(SCRIPT_URL, {
+                const res = await fetch(SCRIPT_URL, {
                     method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify(payload)
                 });
-
-                let receipt = null;
-                for (let attempt = 0; attempt < 6; attempt++) {
-                    await new Promise(resolve => setTimeout(resolve, 900 + attempt * 350));
-                    try {
-                        const status = await jsonpRequest({ action: 'status', token: sessionToken }, 10000);
-                        if (status && status.status === 'ok') { receipt = status; break; }
-                    } catch (_) { /* следующий цикл повторит проверку квитанции */ }
-                }
-                if (!receipt) throw new Error('Сервер не выдал подтверждение записи. Данные сохранены локально; повторите отправку.');
-
-                examSubmitted = true;
-                if (examTimerId) {
-                    clearInterval(examTimerId);
-                    examTimerId = null;
-                }
-                const display = document.getElementById('examTimerDisplay');
-                if (display) {
-                    display.textContent = isLockedOut ? "БЛОКИРОВКА" : "ОТПРАВЛЕНО";
-                    display.className = isLockedOut ? "text-sm font-black text-red-400" : "text-sm font-black text-emerald-400";
-                }
-                btn.innerHTML = `<i class="fas fa-check"></i> Сдано в ведомость`;
-                localStorage.removeItem(draftKey());
-                statusMsg.innerHTML = `<span class="text-emerald-400 font-bold">✅ Работа принята и записана в ведомость (квитанция: ${receipt.timestamp}). Оценка будет объявлена преподавателем после проверки.</span>`;
-                if (isLockedOut) {
-                    document.getElementById('lockoutSubmitInfo').textContent = "✅ Данные зафиксированы и переданы в ведомость преподавателя.";
+                const json = await res.json();
+                if (json && json.status === 'ok') {
+                    examSubmitted = true;
+                    const key = draftKey();
+                    if (key) localStorage.removeItem(key);
+                    const msg = `✓ Работа принята сервером! Квитанция: ${json.token} (${json.timestamp || ''})`;
+                    if (statusEl) statusEl.innerHTML = `<span class="text-emerald-400 font-bold">${msg}</span>`;
+                    if (isLockedOut) {
+                        document.getElementById('lockoutSubmitInfo').textContent = msg;
+                    }
+                } else {
+                    throw new Error((json && json.message) || 'Неизвестная ошибка сервера');
                 }
             } catch (err) {
+                if (statusEl) statusEl.innerHTML = `<span class="text-red-400 font-bold">⚠ Ошибка отправки: ${err.message}</span>`;
+                if (isLockedOut) {
+                    document.getElementById('lockoutSubmitInfo').textContent = `Ошибка автоотправки: ${err.message}`;
+                }
+            } finally {
                 submissionInProgress = false;
-                btn.disabled = false;
-                btn.innerHTML = `<i class="fas fa-paper-plane"></i> Сдать проект в ведомость`;
-                statusMsg.innerHTML = `<span class="text-red-400 font-bold">⚠ ${err.message || 'Ошибка отправки.'}</span>`;
+                if (!examSubmitted && !isAuto) validatePassport();
             }
         }
 
-        window.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', () => {
             initStudentSelect();
             bindAntiCheat();
-            document.addEventListener('input', (event) => {
-                if (event.target && event.target.id && event.target.id.startsWith('ans_')) validatePassport();
-                persistDraft();
+            ['ans_price','ans_q','ans_tr','ans_eat','ans_bep','ans_mos','ans_dol','ans_dwl'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('input', () => { validatePassport(); persistDraft(); });
             });
-            window.addEventListener('beforeunload', persistDraft);
         });
     </script>
 </body>
